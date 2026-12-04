@@ -29,6 +29,7 @@ button.on,button.warn{border-color:var(--red);color:var(--red-ink);font-weight:7
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:12px;border-bottom:1px solid var(--line)}
 .top h1{font-size:19px}
+.helpLink{margin-inline-start:auto;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
 .top h1 .sub{font-weight:500;color:var(--mute);font-size:16px}
 .top h1::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-inline-end:10px;vertical-align:1px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
@@ -153,7 +154,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 
 </style></head><body>
 
-<header class="top band"><h1>蘑菇達人<span id="tabTitle" class="sub">・蘑菇計時器</span></h1>
+<header class="top band"><h1>蘑菇達人<span id="tabTitle" class="sub">・蘑菇計時器</span></h1><a class="helpLink" href="help/">使用教學</a>
  <div class="tools"><button id="push" type="button" aria-pressed="false">鎖屏通知：…</button><button id="snd" type="button" aria-pressed="false">提示音：關</button><button id="fs" type="button">全螢幕</button></div></header>
 
 <main id="tab-timers">
@@ -175,8 +176,8 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
   <p id="note" class="note" aria-live="polite"></p>
   <div id="installHelp" class="help" hidden>
    <h3>iPhone 要先加入主畫面，才收得到鎖屏通知</h3>
-   <ol><li>用 <b>Safari</b> 打開這個網址</li><li>點下方的「分享」按鈕 → <b>加入主畫面</b></li><li>從主畫面的「倒數計時」圖示打開</li><li>按上方的 <b>鎖屏通知</b>，再允許通知</li></ol>
-   <p>需要 iOS 16.4 以上。沒加入主畫面也能看、能設定計時器，只是收不到鎖屏通知。</p>
+   <ol><li>用 <b>Safari</b> 打開這個網址</li><li>點「分享」（iOS 26 在網址列旁的「⋯」裡）→ <b>加入主畫面</b></li><li>從主畫面的「蘑菇達人」圖示打開</li><li>按上方的 <b>鎖屏通知</b>，再允許通知</li></ol>
+   <p>需要 iOS 16.4 以上。沒加入主畫面也能看、能設定計時器，只是收不到鎖屏通知。<a href="help/#iphone">看圖文教學 →</a></p>
   </div>
   <div id="grid" class="grid" aria-live="off"></div>
   <p id="empty" class="empty" hidden>目前沒有計時器，在下方新增第一個。</p>
@@ -246,7 +247,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
     <div class="frow"><button class="pri" id="rCopyPost" type="button">複製貼文</button><button id="rShare" type="button">分享…</button></div>
    </div>
   </div>
-  <p class="fnote" style="text-align:center">蘑菇達人是非官方玩家工具，與 Nintendo、Scopely 無關。揪團只會保存到結束後 1 小時，之後自動刪除。</p>
+  <p class="fnote" style="text-align:center"><a href="help/">使用教學</a>・蘑菇達人是非官方玩家工具，與 Nintendo、Scopely 無關。揪團只會保存到結束後 1 小時，之後自動刪除。</p>
  </section>
 </main>
 

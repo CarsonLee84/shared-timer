@@ -29,7 +29,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .row>*{flex:1 1 auto}
 .tip{background:var(--warn);border-radius:14px;padding:12px 14px;font-size:14px;margin:12px 0 0}
 .tip b{font-weight:700}
-.tip a.big.alt{margin-top:10px;min-height:50px;font-size:17px;background:#e8551a}
+.tip a.big.alt{margin-top:10px;min-height:46px;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 
 .qr{width:180px;margin:6px auto 0;background:#fff;border-radius:12px;padding:8px}
 .qr svg{display:block;width:100%;height:auto}
@@ -81,13 +81,12 @@ footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
  <div class="card">
   <p class="who" id="vName">好友碼</p>
   <div class="code" id="vCode"></div>
-  <div class="tip" id="vInApp" hidden>
-   <b>你是在 FB／LINE 裡打開的。</b>在這裡直接按加好友，常常會跑去 App Store。請先按下面的按鈕換到瀏覽器，再按綠色按鈕加好友：
-   <a class="big alt" id="vExt" href="#">改用 Safari 打開這一頁</a>
-   <p class="small" style="margin:8px 0 0">沒反應的話：點右上角「⋯」→「在外部瀏覽器開啟」，再按綠色按鈕。</p>
-  </div>
   <a class="big" id="vOpen" href="#">🌱 打開皮克敏加好友</a>
   <div class="row"><button id="vCopy" type="button">複製好友碼</button></div>
+  <div class="tip" id="vInApp" hidden>
+   按了綠色按鈕<b>卻跑去 App Store</b>？改用瀏覽器打開這一頁，再按一次綠色按鈕：
+   <a class="big alt" id="vExt" href="#">改用 Safari 打開這一頁</a>
+  </div>
   <details><summary>還是沒反應？</summary>
    <ol><li>確認手機有安裝皮克敏 Bloom。</li><li>改用 Safari／Chrome 打開這一頁再按一次。</li><li>或按「複製好友碼」，到遊戲裡手動輸入。</li></ol>
   </details>

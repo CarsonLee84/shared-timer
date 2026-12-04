@@ -28,7 +28,7 @@ const note = (t) => { $("#note").textContent = t; };
 function clean(d) {
   const num = (v, f) => (typeof v === "number" && isFinite(v) ? v : f);
   return {
-    label: String(d.label || "").slice(0, 60) || "未命名鬧鐘",
+    label: String(d.label || "").slice(0, 60) || "未命名地點",
     total: Math.max(0, num(d.total, 0)),
     remaining: Math.max(0, num(d.remaining, 0)),
     endAt: typeof d.endAt === "number" && isFinite(d.endAt) ? d.endAt : null,
@@ -137,7 +137,7 @@ function pushState(t, on) { const b = $("#push"); b.textContent = t; b.classList
 async function saveToken() {
   const token = await getToken(messaging, { vapidKey: vapidPublicKey, serviceWorkerRegistration: swReg });
   if (!token) throw new Error("no token");
-  await setDoc(doc(db, "devices", token), { token, uid: auth.currentUser.uid, updatedAt: Date.now(), ua: navigator.userAgent.slice(0, 200) });
+  await setDoc(doc(db, "devices", token), { token, uid: auth.currentUser.uid, group: group || "", updatedAt: Date.now(), ua: navigator.userAgent.slice(0, 200) });
   ls.set("cd-push-token", token);
   return token;
 }
@@ -167,7 +167,7 @@ $("#push").onclick = async () => {
   const perm = await Notification.requestPermission();
   if (perm !== "granted") { pushState(perm === "denied" ? "鎖屏通知：已封鎖" : "鎖屏通知：關"); note("沒有取得通知權限。要開啟的話，請到手機的 設定 → 通知，找到這個 App 打開。"); return; }
   pushState("鎖屏通知：設定中…", true);
-  try { await saveToken(); ls.set("cd-push", "1"); pushState("鎖屏通知：開", true); note("鎖屏通知已開啟：任何計時器時間到，這支裝置都會收到通知。"); }
+  try { await saveToken(); ls.set("cd-push", "1"); pushState("鎖屏通知：開", true); note("鎖屏通知已開啟：這個群組的計時器時間到，這支裝置都會收到通知。"); }
   catch (e) { pushState("鎖屏通知：關"); note("通知設定失敗，請稍後再試一次。"); console.error(e); }
 };
 
@@ -211,8 +211,55 @@ function tick(force) {
   document.title = ringing ? "時間到・" + ringing : run ? run + " 個倒數中・共享倒數計時" : "共享倒數計時";
 }
 
+/* ---------- group (計時群組代碼) ---------- */
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const normCode = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const validCode = (s) => /^[A-Z0-9]{4,12}$/.test(s);
+function newCode() { let s = ""; const a = new Uint32Array(6); crypto.getRandomValues(a); for (const n of a) s += CODE_CHARS[n % CODE_CHARS.length]; return s; }
+let group = "";
+let timers = null;
+function inviteLink() { const u = new URL(location.href.split("#")[0].split("?")[0]); u.searchParams.set("g", group); return u.href + "#timers"; }
+function showGroupUI() {
+  const has = !!group;
+  $("#gJoin").hidden = has; $("#gBar").hidden = !has;
+  $("#timersBody").hidden = !has; $("#setupBody").hidden = !has;
+  if (has) $("#gCode").textContent = group;
+}
+function setGroup(code) {
+  code = validCode(code) ? code : "";
+  if (code === group && (timers || !code)) { showGroupUI(); return; }
+  if (unsub) { unsub(); unsub = null; }
+  for (const id of [...T.keys()]) drop(id);
+  loaded = false; lastOrder = "";
+  group = code; timers = code ? collection(db, "groups", code, "timers") : null;
+  if (code) ls.set("cd-group", code); else ls.del("cd-group");
+  showGroupUI(); tick(true);
+  if (auth.currentUser) subscribeTimers();
+  // 鎖屏通知跟著群組走
+  if (ls.get("cd-push") === "1" && messaging && Notification.permission === "granted") saveToken().catch(() => {});
+}
+$("#gGo").onclick = () => {
+  const c = normCode($("#gInput").value);
+  if (!validCode(c)) { $("#gErr").textContent = "代碼要 4–12 個英文字母或數字。"; return; }
+  $("#gErr").textContent = ""; setGroup(c);
+};
+$("#gInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#gGo").click(); } });
+$("#gNew").onclick = () => { setGroup(newCode()); note("已建立新群組，按「複製邀請連結」傳給要一起計時的人。"); };
+$("#gInvite").onclick = (e) => copyText("一起用蘑菇計時器！點連結加入群組（代碼 " + group + "）：\n" + inviteLink(), e.currentTarget);
+$("#gCopyCode").onclick = (e) => copyText(group, e.currentTarget);
+let gLeaveArm = 0;
+$("#gLeave").onclick = () => {
+  const now = Date.now();
+  if (!gLeaveArm || now > gLeaveArm) { gLeaveArm = now + 3000; $("#gLeave").textContent = "確定換群組？"; setTimeout(() => { $("#gLeave").textContent = "換群組"; }, 3000); return; }
+  gLeaveArm = 0; $("#gLeave").textContent = "換群組"; $("#gInput").value = ""; setGroup("");
+};
+async function copyText(text, btn) {
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = "已複製 ✓"; } catch (e) { btn.textContent = "請手動複製"; }
+  setTimeout(() => { btn.textContent = old; }, 1800);
+}
+
 /* ---------- shared data ---------- */
-const timers = collection(db, "timers");
 function fail(e) { console.error(e); note(e && e.code === "permission-denied" ? "沒有權限修改，請重新整理頁面再試。" : "沒有同步成功，請檢查網路後再試一次。"); }
 async function save(t, next) {
   if (busy.has(t.id)) return; busy.add(t.id);
@@ -221,6 +268,7 @@ async function save(t, next) {
 }
 async function remove(t) { drop(t.id); tick(true); try { await deleteDoc(doc(timers, t.id)); } catch (e) { fail(e); } }
 async function create(d) {
+  if (!timers) return;
   const now = Date.now(); d.createdAt = now; d.updatedAt = now; const c = clean(d);
   const ref = doc(timers); upsert(ref.id, c); tick(true); busy.add(ref.id);
   try { await setDoc(ref, { ...c }); } catch (e) { drop(ref.id); tick(true); fail(e); } finally { busy.delete(ref.id); }
@@ -245,11 +293,13 @@ $("#clr").onclick = async () => {
   clrArm = 0; for (const t of [...T.values()]) if (isDone(t.d, Date.now())) await remove(t);
 };
 
-let unsub = null;
-const loadTimer = setTimeout(() => { if (!loaded) note("還連不到伺服器，請檢查網路。"); }, 10000);
-onAuthStateChanged(auth, (user) => {
-  if (!user || unsub) return;
+let unsub = null, authed = false;
+const loadTimer = setTimeout(() => { if (!loaded && group) note("還連不到伺服器，請檢查網路。"); }, 10000);
+function subscribeTimers() {
+  if (unsub || !timers) return;
+  const myGroup = group;
   unsub = onSnapshot(query(timers, limit(200)), (snap) => {
+    if (myGroup !== group) return;
     clearTimeout(loadTimer); if (/連不到/.test($("#note").textContent)) note("");
     const seen = new Set(), now = Date.now();
     for (const ds of snap.docs) {
@@ -260,6 +310,11 @@ onAuthStateChanged(auth, (user) => {
     for (const id of [...T.keys()]) if (!seen.has(id) && !busy.has(id)) drop(id);
     loaded = true; tick(true);
   }, (e) => { console.error(e); loaded = true; tick(true); note("同步中斷了，請重新整理頁面。"); });
+}
+onAuthStateChanged(auth, (user) => {
+  if (!user || authed) return;
+  authed = true;
+  subscribeTimers();
   initPush();
   raidsUI.subscribe();
 });
@@ -278,7 +333,7 @@ const f = $("#f"), modeVal = () => f.querySelector("input[name=mode]:checked").v
 // presets: 4:30 to 11:30 in 30-second steps (15 buttons)
 $("#chips").innerHTML = Array.from({ length: 15 }, (_, i) => 270 + i * 30)
   .map((s) => '<button type="button" data-s="' + s + '">' + Math.floor(s / 60) + (s % 60 ? " 分 30 秒" : " 分") + "</button>").join("");
-function syncMode() { const at = modeVal() === "at"; $("#durBox").hidden = at; $("#atBox").hidden = !at; $("#save").hidden = at; }
+function syncMode() { const at = modeVal() === "at"; $("#durBox").hidden = at; $("#atBox").hidden = !at; }
 f.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { syncMode(); saveDraft(); }));
 f.querySelectorAll("#chips button").forEach((b) => (b.onclick = () => {
   const s = +b.dataset.s; $("#ih").value = Math.floor(s / 3600); $("#im").value = Math.floor((s % 3600) / 60); $("#is").value = s % 60;
@@ -297,7 +352,7 @@ f.addEventListener("input", saveDraft);
 })();
 function apply(start) {
   const err = $("#err"); err.textContent = "";
-  const label = $("#iname").value.trim() || "未命名鬧鐘", now = Date.now();
+  const label = $("#iname").value.trim() || "未命名地點", now = Date.now();
   let d;
   if (modeVal() === "at") {
     const end = new Date($("#iat").value).getTime();
@@ -309,14 +364,14 @@ function apply(start) {
     if (h < 0 || m < 0 || s < 0) { err.textContent = "時間不能是負數。"; return; }
     const ms = ((h * 60 + m) * 60 + s) * 1000;
     if (ms <= 0) { err.textContent = "請輸入大於 0 的倒數時間。"; return; }
-    d = start ? { label, total: ms, remaining: ms, endAt: now + ms, running: true } : { label, total: ms, remaining: ms, endAt: null, running: false };
+    d = { label, total: ms, remaining: ms, endAt: now + ms, running: true };
   }
   if (!auth.currentUser) { err.textContent = "還在連線中，請稍等一下再按。"; return; }
+  if (!group) { err.textContent = "請先加入或建立一個群組。"; return; }
   create(d); $("#iname").value = ""; saveDraft();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 f.addEventListener("submit", (e) => { e.preventDefault(); apply(true); });
-$("#save").onclick = () => apply(false);
 
 /* ---------- tabs ---------- */
 const TABS = { timers: { pane: "#tab-timers", title: "共享倒數計時" }, board: { pane: "#tab-board", title: "揪團列表" }, raid: { pane: "#tab-raid", title: "我要揪團" } };
@@ -340,7 +395,15 @@ document.querySelectorAll(".tabbar [data-tab]").forEach((b) => (b.onclick = () =
   history.replaceState(null, "", "#" + b.dataset.tab); showTab(b.dataset.tab);
 }));
 window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
-showTab(location.hash.slice(1) || ls.get("cd-tab") || "timers");
+{
+  const qp = new URLSearchParams(location.search), g = normCode(qp.get("g"));
+  if (validCode(g)) {
+    setGroup(g);
+    history.replaceState(null, "", location.pathname + "#timers");
+    note("已加入群組 " + g + "。");
+  } else setGroup(normCode(ls.get("cd-group")));
+}
+showTab(location.hash.slice(1) || (new URLSearchParams(location.search).get("g") ? "timers" : ls.get("cd-tab")) || "timers");
 const raidsUI = initRaids(db, auth, (t) => { $("#rMsg").textContent = t; }, () => { history.replaceState(null, "", "#board"); showTab("board"); });
 
 setInterval(() => tick(false), 250);

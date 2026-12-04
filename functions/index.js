@@ -1,9 +1,11 @@
 // Cloud Functions for the shared countdown timer.
 //
-// scheduleTimer: whenever a timer starts (or its end time changes), queue a Cloud Task
-//                that fires exactly at the timer's end time.
-// timerAlarm:    the task handler. If the timer is still running with the same end time,
-//                send a push notification to every registered device.
+// Timers live in groups: groups/{g}/timers/{id}. Everyone who entered the same group code
+// sees the same timers, and only that group's devices get the push.
+// scheduleGroupTimer: whenever a timer starts (or its end time changes), queue a Cloud Task
+//                     that fires exactly at the timer's end time.
+// timerAlarm:         the task handler. If the timer is still running with the same end time,
+//                     push to every device currently in that group.
 
 const { setGlobalOptions } = require("firebase-functions/v2");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
@@ -21,7 +23,7 @@ initializeApp();
 setGlobalOptions({ region: REGION, maxInstances: 5 });
 const db = getFirestore();
 
-exports.scheduleTimer = onDocumentWritten("timers/{id}", async (event) => {
+exports.scheduleGroupTimer = onDocumentWritten("groups/{g}/timers/{id}", async (event) => {
   const before = event.data && event.data.before.exists ? event.data.before.data() : null;
   const after = event.data && event.data.after.exists ? event.data.after.data() : null;
   if (!after || after.running !== true || typeof after.endAt !== "number") return;
@@ -31,10 +33,10 @@ exports.scheduleTimer = onDocumentWritten("timers/{id}", async (event) => {
 
   const queue = getFunctions().taskQueue(`locations/${REGION}/functions/timerAlarm`);
   await queue.enqueue(
-    { id: event.params.id, endAt: after.endAt },
+    { g: event.params.g, id: event.params.id, endAt: after.endAt },
     { scheduleTime: new Date(Math.max(Date.now(), after.endAt)) }
   );
-  logger.info("scheduled", { id: event.params.id, endAt: after.endAt });
+  logger.info("scheduled", { g: event.params.g, id: event.params.id, endAt: after.endAt });
 });
 
 exports.timerAlarm = onTaskDispatched(
@@ -43,9 +45,9 @@ exports.timerAlarm = onTaskDispatched(
     rateLimits: { maxConcurrentDispatches: 20 },
   },
   async (req) => {
-    const { id, endAt } = req.data || {};
-    if (typeof id !== "string" || typeof endAt !== "number") return;
-    const ref = db.doc(`timers/${id}`);
+    const { g, id, endAt } = req.data || {};
+    if (typeof g !== "string" || !/^[A-Z0-9]{4,12}$/.test(g) || typeof id !== "string" || typeof endAt !== "number") return;
+    const ref = db.doc(`groups/${g}/timers/${id}`);
 
     // Claim this alarm once: skip if the timer changed, was paused/deleted, or was already notified.
     const timer = await db.runTransaction(async (tx) => {
@@ -58,14 +60,14 @@ exports.timerAlarm = onTaskDispatched(
     });
     if (!timer) return;
 
-    const devices = (await db.collection("devices").get()).docs.filter((d) => typeof d.get("token") === "string");
+    const devices = (await db.collection("devices").where("group", "==", g).get()).docs.filter((d) => typeof d.get("token") === "string");
     const tokens = devices.map((d) => d.get("token"));
     if (!tokens.length) return;
 
     const label = String(timer.label || "計時器").slice(0, 60);
     const res = await getMessaging().sendEachForMulticast({
       tokens,
-      data: { timerId: id, endAt: String(endAt) },
+      data: { group: g, timerId: id, endAt: String(endAt) },
       webpush: {
         headers: { Urgency: "high", TTL: "600" },
         notification: {
@@ -77,7 +79,7 @@ exports.timerAlarm = onTaskDispatched(
           icon: APP_URL + "icon-192.png",
           badge: APP_URL + "icon-192.png",
         },
-        fcmOptions: { link: APP_URL },
+        fcmOptions: { link: APP_URL + "?g=" + g + "#timers" },
       },
     });
 
@@ -90,6 +92,6 @@ exports.timerAlarm = onTaskDispatched(
       }
     });
     await Promise.all(dead.map((r) => r.delete()));
-    logger.info("alarm sent", { id, ok: res.successCount, failed: res.failureCount, removed: dead.length });
+    logger.info("alarm sent", { g, id, ok: res.successCount, failed: res.failureCount, removed: dead.length });
   }
 );

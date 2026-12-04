@@ -42,7 +42,7 @@ export function initRaids(db, auth, note, onPublished) {
   const inp = $("#rInput"), nm = $("#rName"), nt = $("#rNote");
   try {
     const s = JSON.parse(localStorage.getItem("raid-form") || "null");
-    if (s) { inp.value = s.c || ""; nm.value = s.n || ""; st.size = validSize(s.size); st.type = validType(s.type); if (MINS.includes(s.mins)) st.mins = s.mins; }
+    if (s) { inp.value = s.c || ""; nm.value = s.n || ""; st.size = validSize(s.size); st.type = validType(s.type); }
   } catch (e) {}
   const chip = (label, val, group, color) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "mchip"; b.dataset.v = val; b.dataset.g = group;

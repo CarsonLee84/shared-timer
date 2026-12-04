@@ -130,6 +130,14 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 .rjoin[hidden]{display:none}
 
 .rok{margin:16px 0 0;font-weight:700;color:#1f7a4d;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rgo{min-height:36px;font-size:13px}
+
+.gjoin{border:2px solid var(--red);border-radius:18px;padding:18px;max-width:560px;margin:0 auto 10px}
+.gjoin h2{font-size:22px;margin-bottom:6px}.lead2{color:var(--mute);margin:0 0 14px}
+.grow{display:flex;gap:8px}.grow input{flex:1;font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.gor{text-align:center;color:var(--mute);margin:12px 0;font-size:14px}.gnew{width:100%}
+.gbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:14px}
+.gbar b{font:800 18px/1 "Red Hat Display",system-ui,sans-serif;letter-spacing:.08em;margin-inline-start:6px}
+.gbtns{display:flex;gap:6px;flex-wrap:wrap}.gbtns button{min-height:36px;font-size:13px;padding:0 11px}
 .live{font-size:12px;color:#1f7a4d;font-weight:600}
 .filters{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:14px;display:grid;gap:8px}
 .frow2{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:8px;align-items:start}
@@ -147,6 +155,19 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 
 <main id="tab-timers">
  <section class="timers band" aria-label="計時器">
+  <div id="gJoin" class="gjoin" hidden>
+   <h2>加入計時群組</h2>
+   <p class="lead2">同一群人輸入<b>同一個代碼</b>，就會看到同一批計時器，時間到也只通知這個群組的人。</p>
+   <div class="grow"><input id="gInput" maxlength="12" placeholder="輸入群組代碼，例如 K7Q2MX" autocomplete="off" autocapitalize="characters"><button id="gGo" class="pri" type="button">加入</button></div>
+   <p class="err" id="gErr"></p>
+   <div class="gor">或</div>
+   <button id="gNew" type="button" class="gnew">建立新群組（自動產生代碼）</button>
+  </div>
+  <div id="gBar" class="gbar" hidden>
+   <span>群組代碼 <b id="gCode"></b></span>
+   <span class="gbtns"><button id="gCopyCode" type="button">複製代碼</button><button id="gInvite" type="button">複製邀請連結</button><button id="gLeave" type="button">換群組</button></span>
+  </div>
+  <div id="timersBody">
   <div class="listHead"><h2>計時器<span class="count" id="count"></span></h2><button id="clr" type="button" hidden>清除已結束</button></div>
   <p id="note" class="note" aria-live="polite"></p>
   <div id="installHelp" class="help" hidden>
@@ -157,13 +178,15 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
   <div id="grid" class="grid" aria-live="off"></div>
   <p id="empty" class="empty" hidden>目前沒有計時器，在下方新增第一個。</p>
   <p id="loading" class="empty">連線中…</p>
+  </div>
  </section>
 
  <section class="setup band" aria-label="新增計時">
+  <div id="setupBody">
   <h2>新增計時</h2>
-  <p class="lead">新增的計時器會加到上方，和其他計時器同時跑；所有人的畫面同步更新。</p>
+  <p class="lead">新增後馬上開始倒數，會加到上方和其他計時器同時跑；同群組的人畫面同步更新。</p>
   <form id="f" novalidate>
-   <label for="iname">鬧鐘名稱<input id="iname" maxlength="60" autocomplete="off" placeholder="例如：午會開始、簡報截止"></label>
+   <label for="iname">蘑菇地點名稱<input id="iname" maxlength="60" autocomplete="off" placeholder="例如：台北101、大安森林公園"></label>
    <fieldset><legend>倒數方式</legend>
     <label class="seg"><input type="radio" name="mode" value="dur" checked> 倒數時長</label>
     <label class="seg"><input type="radio" name="mode" value="at"> 到指定時間</label></fieldset>
@@ -173,9 +196,10 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    </div>
    <div id="atBox" hidden><label for="iat">結束時間<input id="iat" type="datetime-local" step="1"></label></div>
    <p id="err" class="err" role="alert"></p>
-   <div class="row"><button class="pri" type="submit">新增並開始</button><button type="button" id="save">新增，先不開始</button></div>
-   <p class="fine">「鎖屏通知」開啟後，任何計時器時間到都會推播到這支裝置，鎖定螢幕也收得到。「提示音」是 App 開著時的響鈴和唸名稱。</p>
+   <div class="row"><button class="pri" type="submit">新增並開始</button></div>
+   <p class="fine">「鎖屏通知」開啟後，這個群組的計時器時間到都會推播到這支裝置，鎖定螢幕也收得到。「提示音」是 App 開著時的響鈴和唸名稱。</p>
   </form>
+  </div>
  </section>
 </main>
 
@@ -207,7 +231,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <input id="rName" maxlength="20" placeholder="例如：Carson" autocomplete="off">
    <p class="mlab">蘑菇大小</p><div class="mchips" id="rSize"></div>
    <p class="mlab">蘑菇種類</p><div id="rType"></div>
-   <p class="mlab">還剩多久</p><div class="mchips" id="rLeft"></div>
+   <p class="mlab">還剩多久（預設 30 分）</p><div class="mchips" id="rLeft"></div>
    <label for="rNote" class="mlab" style="display:block">備註（選填）</label>
    <input id="rNote" maxlength="40" placeholder="例如：缺 3 人、101 夜景美片" autocomplete="off">
    <p class="err" id="rErr"></p>
@@ -237,5 +261,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=5fc488249f"></script>
+<script type="module" src="app.js?v=ddda10031f"></script>
 </body></html>

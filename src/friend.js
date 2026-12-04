@@ -68,10 +68,11 @@ if (!vCode) {
     tick(); setInterval(tick, 1000);
   } else if (size || type || end || note) {
     const label = mushLabel(size, type) || "蘑菇";
+    const kStars = parseInt(params.get("k") || "", 10), starTxt = kStars >= 1 && kStars <= 4 ? "・目前 " + kStars + " 星" : "";
     $("#vMush").hidden = false;
     $("#vMush").style.borderColor = mushColor(type);
     $("#vDot").style.background = mushColor(type);
-    $("#vMushLabel").textContent = "揪打：" + label;
+    $("#vMushLabel").textContent = "揪打：" + label + starTxt;
     $("#vNote").textContent = note;
     $("#vOpen").textContent = "🍄 加好友，一起打蘑菇";
     title = "揪打" + label;

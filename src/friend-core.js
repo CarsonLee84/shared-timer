@@ -54,6 +54,7 @@ export function landingLink(base, o) {
   if (o.type) u.searchParams.set("m", o.type);
   if (o.end) u.searchParams.set("e", String(Math.floor(o.end / 1000)));
   if (o.note) u.searchParams.set("t", o.note);
+  if (o.stars) u.searchParams.set("k", String(o.stars));
   return u.href;
 }
 export const cleanName = (s) => String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 20);

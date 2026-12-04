@@ -33,7 +33,8 @@ service cloud.firestore {
     }
 
     function validRaid(d) {
-      return d.keys().hasOnly(['code', 'name', 'size', 'type', 'note', 'endAt', 'createdAt', 'expireAt'])
+      return d.keys().hasOnly(['code', 'name', 'size', 'type', 'note', 'endAt', 'createdAt', 'expireAt', 'stars'])
+        && (!('stars' in d) || (d.stars is int && d.stars >= 1 && d.stars <= 4))
         && d.code is string && d.code.matches('^[0-9]{12}$')
         && d.name is string && d.name.size() <= 20
         && d.size is string && d.size in ['giant', 'large', 'normal', 'small', '']

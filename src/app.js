@@ -131,6 +131,31 @@ updSnd();
 
 /* ---------- push notifications (lock screen) ---------- */
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+// 自動更新：主畫面 App 切回前景時不會重新載入，所以回到畫面時檢查網站有沒有新版（比對 app.js 的版本號），有就重新整理
+{
+  const mine = (document.querySelector('script[src*="app.js?v="]') || {}).src || "";
+  const curV = (mine.match(/app\.js\?v=([0-9a-f]+)/) || [])[1] || "";
+  let lastCheck = 0, reloading = false;
+  async function checkUpdate() {
+    if (!curV || reloading || Date.now() - lastCheck < 60000) return;
+    lastCheck = Date.now();
+    try {
+      const html = await (await fetch(location.pathname + "?vcheck=" + Date.now(), { cache: "no-store" })).text();
+      const v = (html.match(/app\.js\?v=([0-9a-f]+)/) || [])[1];
+      if (v && v !== curV) {
+        const typing = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.value;
+        if (typing) return; // 正在打字就先不打擾，下次回來再更新
+        reloading = true;
+        // 帶新版號當網址參數重新載入，避免瀏覽器又拿快取裡的舊頁面；載入後會把參數拿掉
+        location.replace(location.pathname + "?u=" + v + location.hash);
+      }
+    } catch (e) {}
+  }
+  { const sp = new URLSearchParams(location.search); if (sp.has("u") && !sp.has("g")) history.replaceState(null, "", location.pathname + location.hash); }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+  setInterval(() => { if (document.visibilityState === "visible") checkUpdate(); }, 30 * 60000);
+}
+
 // FB／LINE 內建瀏覽器：提示跳到 Safari／Chrome（加好友連結在內建瀏覽器會被導去 App Store）
 {
   const inAppUA = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|Messenger/i.test(navigator.userAgent);

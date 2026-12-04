@@ -2,9 +2,12 @@
 import { $, findCode, findReferral, cleanName, cleanNote, cleanRef, gameLink, landingLink, pretty, copy, drawQR, inApp,
   validSize, validType, mushLabel, mushColor, hhmm } from "./friend-core.js";
 import { initAnalytics, pageView, track } from "./analytics.js";
-initAnalytics();
 
-const params = new URLSearchParams(location.search);
+// 參數改放在 # 後面：網址列照樣可以複製分享，但使用統計自動抓網址時不會帶到好友碼、暱稱
+const rawQ = location.search.length > 1 ? location.search.slice(1) : location.hash.slice(1);
+if (location.search.length > 1) history.replaceState(null, "", location.pathname + "#" + rawQ);
+const params = new URLSearchParams(rawQ);
+initAnalytics();
 const vCode = findCode(params.get("c"));
 if (!vCode) {
   // 沒有好友碼：顯示「自己產生加好友連結」的表單

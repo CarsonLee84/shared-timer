@@ -408,8 +408,8 @@ function apply(start) {
 f.addEventListener("submit", (e) => { e.preventDefault(); apply(true); });
 
 /* ---------- tabs ---------- */
-const TABS = { timers: { pane: "#tab-timers", title: "蘑菇計時器" }, board: { pane: "#tab-board", title: "揪團列表" }, raid: { pane: "#tab-raid", title: "我要揪團" }, join: { pane: "#tab-join", title: "我要報名" } };
-// 揪團列表裡的兩種清單：蘑菇列表（揪團）／戰士列表（報名的人）
+const TABS = { timers: { pane: "#tab-timers", title: "蘑菇計時器" }, board: { pane: "#tab-board", title: "揪團列表" }, raid: { pane: "#tab-raid", title: "我要揪團" }, join: { pane: "#tab-join", title: "我要幫打" } };
+// 揪團列表裡的兩種清單：蘑菇列表（揪團）／戰士列表（要幫打的人）
 let boardMode = ls.get("board-mode") === "warriors" ? "warriors" : "raids";
 function syncBoardListeners() {
   if (raidsUI) raidsUI.setActive(curTab === "board" && boardMode === "raids");

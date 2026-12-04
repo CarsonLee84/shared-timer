@@ -46,14 +46,14 @@ if (!vCode) {
   const pw = parseInt(params.get("p") || "", 10), power = isFinite(pw) && pw > 0 && pw <= 99999 ? pw : 0;
   const mega = params.get("b") === "1";
   if (isWarrior) {
-    // 報名打蘑菇的人：主揪點進來看到戰力、大聲公、在線時間，加好友後邀請他
+    // 要幫打蘑菇的人：主揪點進來看到戰力、大聲公、在線時間，加好友後邀請他
     $("#vMush").hidden = false;
     $("#vMush").style.borderColor = "#f2a93b";
     $("#vDot").style.background = "#f2a93b";
-    $("#vMushLabel").textContent = "⚔️ 想打蘑菇" + (power ? "・戰力 " + power.toLocaleString("en-US") : "") + (mega ? "・📣 有大聲公" : "");
+    $("#vMushLabel").textContent = "⚔️ 我要幫打" + (power ? "・戰力 " + power.toLocaleString("en-US") : "") + (mega ? "・📣 有大聲公" : "");
     $("#vNote").textContent = "主揪加好友後，在遊戲裡邀請" + (name ? " " + name + " " : "他") + "進蘑菇吧！";
     $("#vOpen").textContent = "🌱 加好友，邀他打蘑菇";
-    title = "報名打蘑菇";
+    title = "幫打蘑菇";
     const tick = () => {
       if (!end) { $("#vLeft").textContent = ""; return; }
       const left = end - Date.now();
@@ -90,7 +90,7 @@ if (!vCode) {
   }
   // 標題不放暱稱：網頁標題會被瀏覽器記錄、也會進到使用統計
   document.title = title + "｜蘑菇達人";
-  pageView(isWarrior ? "加好友落地頁（報名）" : size || type || end || note ? "加好友落地頁（揪團）" : "加好友落地頁");
+  pageView(isWarrior ? "加好友落地頁（幫打）" : size || type || end || note ? "加好友落地頁（揪團）" : "加好友落地頁");
 }
 
 function initMakePage() {

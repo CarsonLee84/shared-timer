@@ -246,7 +246,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
   </div>
   <p class="fnote" style="margin:0 0 12px">主揪點任一張戰士卡片，就會打開皮克敏加他好友；加完在遊戲裡邀請他進你的蘑菇。</p>
   <div id="wList" class="rlist"></div>
-  <p id="wEmpty" class="empty" hidden>現在沒有人報名，到「我要報名」當第一位戰士吧。</p>
+  <p id="wEmpty" class="empty" hidden>現在沒有人要幫打，到「我要幫打」當第一位戰士吧。</p>
   <p id="wNoMatch" class="empty" hidden>沒有符合篩選條件的戰士，換個條件看看。</p>
   <p id="wLoading" class="empty">連線中…</p>
   </div>
@@ -281,8 +281,8 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 </main>
 
 <main id="tab-join" hidden>
- <section class="band fwrap" aria-label="我要報名">
-  <p class="fnote" style="margin:0 0 14px">想打蘑菇但沒有團？報名後會出現在「揪團列表 → 戰士列表」，主揪看到就能一鍵加你好友、邀你進蘑菇（在線時間到自動下架；每支手機同時一則，再報名會取代舊的）。也會幫你產生一段 FB 貼文。</p>
+ <section class="band fwrap" aria-label="我要幫打">
+  <p class="fnote" style="margin:0 0 14px">想幫人打蘑菇？登記後會出現在「揪團列表 → 戰士列表」，主揪看到就能一鍵加你好友、邀你進蘑菇（在線時間到自動下架；每支手機同時一則，再登記會取代舊的）。也會幫你產生一段 FB 貼文。</p>
   <div class="fcard" id="wForm">
    <label for="wInput">好友碼</label>
    <textarea id="wInput" placeholder="在遊戲「好友代碼」頁按複製，貼到這裡" autocomplete="off" style="min-height:64px"></textarea>
@@ -294,15 +294,15 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <p class="mlab">有沒有大聲公</p><div class="mchips" id="wMega"></div>
    <p class="mlab">在線打蘑菇多久（預設 15 分）</p><div class="mchips" id="wLeft"></div>
    <p class="err" id="wErr"></p>
-   <div class="frow"><button class="pri fbig" id="wSubmit" type="button">報名打蘑菇</button></div>
+   <div class="frow"><button class="pri fbig" id="wSubmit" type="button">我要幫打</button></div>
    <div id="wFbOut" hidden>
-    <p class="rok">✅ 已報名！主揪會在戰士列表看到你。<button type="button" id="wGoBoard" class="rgo">查看戰士列表 →</button></p>
+    <p class="rok">✅ 已登記幫打！主揪會在戰士列表看到你。<button type="button" id="wGoBoard" class="rgo">查看戰士列表 →</button></p>
     <label for="wPost" style="margin-top:10px">也想貼到 FB？複製這段：</label>
     <textarea id="wPost" readonly style="min-height:140px"></textarea>
     <div class="frow"><button class="pri" id="wCopyPost" type="button">複製貼文</button><button id="wShare" type="button">分享…</button></div>
    </div>
   </div>
-  <p class="fnote" style="text-align:center"><a href="help/">使用教學</a>・蘑菇達人是非官方玩家工具，與 Nintendo、Scopely 無關。報名只會保存到下線後 1 小時，之後自動刪除。</p>
+  <p class="fnote" style="text-align:center"><a href="help/">使用教學</a>・蘑菇達人是非官方玩家工具，與 Nintendo、Scopely 無關。幫打登記只會保存到下線後 1 小時，之後自動刪除。</p>
  </section>
 </main>
 
@@ -310,20 +310,20 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <p class="rleft"></p><p class="rnote"></p><p class="rwho"></p>
 <div class="rbtns"><a class="rjoin" href="#">🌱 打開皮克敏加好友</a><span class="rself" hidden>這是你的揪團，其他玩家會在這裡看到「加好友」按鈕。</span><button class="rcopy" type="button">複製好友碼</button><button class="rdel" type="button" hidden>結束揪團</button></div></article></template>
 
-<template id="warriorTpl"><article class="rcard wcard"><div class="rhead"><h3 class="rtitle"></h3><span class="wmega" hidden>📣 大聲公</span><span class="rmine" hidden>你的報名</span></div>
+<template id="warriorTpl"><article class="rcard wcard"><div class="rhead"><h3 class="rtitle"></h3><span class="wmega" hidden>📣 大聲公</span><span class="rmine" hidden>你的幫打</span></div>
 <p class="rleft"></p><p class="rwho"></p>
-<div class="rbtns"><a class="rjoin" href="#">🌱 加好友，邀他打蘑菇</a><span class="rself" hidden>這是你的報名，主揪會在這裡看到「加好友」按鈕。</span><button class="rcopy" type="button">複製好友碼</button><button class="rdel" type="button" hidden>取消報名</button></div></article></template>
+<div class="rbtns"><a class="rjoin" href="#">🌱 加好友，邀他打蘑菇</a><span class="rself" hidden>這是你的幫打登記，主揪會在這裡看到「加好友」按鈕。</span><button class="rcopy" type="button">複製好友碼</button><button class="rdel" type="button" hidden>取消幫打</button></div></article></template>
 
 <nav class="tabbar" role="tablist" aria-label="切換頁面">
  <button type="button" role="tab" id="tabbtn-timers" data-tab="timers" aria-controls="tab-timers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>計時器</button>
  <button type="button" role="tab" id="tabbtn-board" data-tab="board" aria-controls="tab-board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>揪團列表</button>
  <button type="button" role="tab" id="tabbtn-raid" data-tab="raid" aria-controls="tab-raid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 7 0 0 1 18 0z"/><path d="M9 12v6a3 3 0 0 0 6 0v-6"/><circle cx="8" cy="8.5" r="1"/><circle cx="14.5" cy="7" r="1"/></svg>我要揪團</button>
- <button type="button" role="tab" id="tabbtn-join" data-tab="join" aria-controls="tab-join"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 4v5M16.5 6.5h5"/></svg>我要報名</button>
+ <button type="button" role="tab" id="tabbtn-join" data-tab="join" aria-controls="tab-join"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 4v5M16.5 6.5h5"/></svg>我要幫打</button>
 </nav>
 
 <template id="cardTpl"><div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="face" cx="100" cy="100" r="78"/><circle class="track" cx="100" cy="100" r="88"/><circle class="carc" cx="100" cy="100" r="88" pathLength="1000"/></svg></div>
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=fd2c47a0f5"></script>
+<script type="module" src="app.js?v=9e6d87c923"></script>
 </body></html>

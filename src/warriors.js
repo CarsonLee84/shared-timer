@@ -1,5 +1,5 @@
-// 蘑菇戰士：想打蘑菇的人報名（好友碼、戰力、有沒有大聲公、在線多久），主揪在「戰士列表」看到後加好友、邀請進蘑菇。
-// 每個裝置（匿名帳號）同時只有一則報名：文件 ID = 使用者 uid，再報一次會覆蓋。
+// 蘑菇戰士：想幫人打蘑菇的人登記（好友碼、戰力、有沒有大聲公、在線多久），主揪在「戰士列表」看到後加好友、邀請進蘑菇。
+// 每個裝置（匿名帳號）同時只有一則幫打登記：文件 ID = 使用者 uid，再報一次會覆蓋。
 import { collection, doc, onSnapshot, setDoc, deleteDoc, query, where, orderBy, limit } from "firebase/firestore";
 import { track } from "./analytics.js";
 import { $, findCode, findReferral, pretty, gameLink, cleanName, copy, hhmm } from "./friend-core.js";
@@ -15,7 +15,7 @@ export const cleanPower = (v) => {
 };
 const fmtPower = (n) => n.toLocaleString("en-US");
 
-// 加好友頁連結：w=1 代表報名，p 戰力、b 大聲公、e 在線到幾點（秒）
+// 加好友頁連結：w=1 代表幫打，p 戰力、b 大聲公、e 在線到幾點（秒）
 export function warriorLink(o) {
   const u = new URL(LANDING);
   u.searchParams.set("c", o.code);
@@ -86,7 +86,7 @@ export function initWarriors(db, auth, note, onPublished) {
     const name = cleanName(nm.value);
     const end = lastEnd || Date.now() + st.mins * 60000;
     const link = warriorLink({ code: ok.code, name, power: ok.power, mega: st.mega, end });
-    $("#wPost").value = "⚔️ 報名打蘑菇！戰力 " + fmtPower(ok.power) + (st.mega ? "・有大聲公 📣" : "") +
+    $("#wPost").value = "⚔️ 我要幫打蘑菇！戰力 " + fmtPower(ok.power) + (st.mega ? "・有大聲公 📣" : "") +
       "\n⏰ 到 " + hhmm(end) + " 前都在線（還有約 " + Math.max(1, Math.round((end - Date.now()) / 60000)) + " 分鐘）" +
       "\n👉 主揪點連結，直接打開皮克敏加" + (name ? " " + name + " " : "我") + "好友，加完邀我進蘑菇：\n" + link +
       "\n（好友碼 " + pretty(ok.code) + "）";
@@ -106,7 +106,7 @@ export function initWarriors(db, auth, note, onPublished) {
     if (!auth.currentUser) { err.textContent = "還在連線中，請稍等一下再按。"; return; }
     const now = Date.now(), endAt = now + st.mins * 60000;
     const data = { code: ok.code, name: cleanName(nm.value), power: ok.power, mega: st.mega === true, endAt, createdAt: now, expireAt: new Date(endAt + 60 * 60000) };
-    const btn = $("#wSubmit"); btn.disabled = true; btn.textContent = "報名中…";
+    const btn = $("#wSubmit"); btn.disabled = true; btn.textContent = "登記中…";
     try {
       await setDoc(doc(col, auth.currentUser.uid), data);
       saveForm(); lastEnd = endAt;
@@ -115,13 +115,13 @@ export function initWarriors(db, auth, note, onPublished) {
       $("#wFbOut").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (e) {
       console.error(e);
-      err.textContent = e && e.code === "permission-denied" ? "報名失敗：內容不符合規則，請檢查好友碼和戰力。" : "報名失敗，請檢查網路後再試一次。";
-    } finally { btn.disabled = false; btn.textContent = "報名打蘑菇"; }
+      err.textContent = e && e.code === "permission-denied" ? "登記失敗：內容不符合規則，請檢查好友碼和戰力。" : "登記失敗，請檢查網路後再試一次。";
+    } finally { btn.disabled = false; btn.textContent = "我要幫打"; }
   };
   syncChips(); showCode();
 
   /* ---------- 戰士列表：排序與篩選 ---------- */
-  const FS = { sort: [["new", "最新報名"], ["soon", "快下線"], ["power", "戰力高"]], mega: [["all", "全部"], ["yes", "有大聲公"]] };
+  const FS = { sort: [["new", "最新登記"], ["soon", "快下線"], ["power", "戰力高"]], mega: [["all", "全部"], ["yes", "有大聲公"]] };
   const fs = { sort: "new", mega: "all" };
   try { const s = JSON.parse(localStorage.getItem("warrior-filter") || "null"); if (s) for (const k of Object.keys(fs)) if (FS[k].some(([v]) => v === s[k])) fs[k] = s[k]; } catch (e) {}
   for (const [k, sel] of Object.entries({ sort: "#wfSort", mega: "#wfMega" })) for (const [v, label] of FS[k]) {
@@ -167,7 +167,7 @@ export function initWarriors(db, auth, note, onPublished) {
     p.title.textContent = "⚔️ 戰力 " + (d.power ? fmtPower(d.power) : "—");
     p.mega.hidden = !d.mega;
     p.mine.hidden = !mine; p.del.hidden = !mine;
-    if (r.delArm && now > r.delArm) { r.delArm = 0; p.del.textContent = "取消報名"; p.del.classList.remove("warn"); }
+    if (r.delArm && now > r.delArm) { r.delArm = 0; p.del.textContent = "取消幫打"; p.del.classList.remove("warn"); }
     if (left > 0) {
       const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
       p.left.textContent = "⏰ 在線還剩 " + m + " 分 " + String(s).padStart(2, "0") + " 秒（到 " + hhmm(d.endAt) + "）";

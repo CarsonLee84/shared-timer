@@ -38,6 +38,7 @@ textarea{min-height:84px;resize:vertical}
 .show{font:800 24px/1.2 ui-rounded,system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:0 0 10px}
 details{margin-top:12px}summary{cursor:pointer;color:var(--mute);font-size:14px}
 ol{padding-inline-start:1.3em;margin:8px 0 0}
+.mush{border-width:2px}.mtitle{font-weight:800;font-size:20px;margin:0;display:flex;align-items:center;gap:10px}.mtitle i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}.mleft{font:700 17px/1.4 inherit;margin:6px 0 0;color:var(--green2)}.mleft.over{color:var(--mute)}.mnote{margin:6px 0 0;color:var(--mute)}.mnote:empty{display:none}
 footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
 [hidden]{display:none!important}
 </style></head><body>
@@ -45,6 +46,11 @@ footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
 
 <section id="visit" hidden>
  <h1>點一下，加皮克敏好友</h1>
+ <div class="card mush" id="vMush" hidden>
+  <p class="mtitle"><i id="vDot"></i><span id="vMushLabel"></span></p>
+  <p class="mleft" id="vLeft"></p>
+  <p class="mnote" id="vNote"></p>
+ </div>
  <div class="card">
   <p class="who" id="vName">好友碼</p>
   <div class="code" id="vCode"></div>
@@ -62,38 +68,8 @@ footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
  <a class="big" href="../#friend" style="background:transparent;color:var(--green2);border:2px solid var(--green2)">我也要做自己的加好友連結</a>
 </section>
 
-<section id="make">
- <h1>好友碼 → 一鍵加好友連結</h1>
- <p class="lead">把皮克敏的好友碼貼進來，產生一個連結。別人在手機上點一下，就會打開遊戲加你好友，不用再手動輸入數字。</p>
- <div class="card">
-  <label for="mInput">1. 貼上你的好友碼</label>
-  <textarea id="mInput" placeholder="在遊戲「好友代碼」頁按複製，貼到這裡（例如 0998 6499 8095）" autocomplete="off"></textarea>
-  <div class="row"><button id="mPaste" type="button">從剪貼簿貼上</button></div>
-  <label for="mName" style="margin-top:14px">2. 暱稱（選填，會顯示在連結頁面上）</label>
-  <input id="mName" maxlength="20" placeholder="例如：Carson" autocomplete="off">
-  <p class="err" id="mErr"></p>
- </div>
-
- <div id="mOut" hidden>
-  <div class="card">
-   <p class="small" style="margin:0 0 4px">你的好友碼</p>
-   <p class="show" id="mCodeShow"></p>
-   <label for="mPost">3. 複製這段貼到 FB</label>
-   <textarea id="mPost" readonly style="min-height:110px"></textarea>
-   <div class="row"><button class="big" id="mCopyPost" type="button" style="min-height:52px;font-size:17px">複製貼文</button></div>
-   <div class="row"><button id="mShare" type="button">分享…</button><button id="mCopyLink" type="button">只複製連結</button></div>
-   <input id="mLink" readonly aria-label="加好友連結" style="margin-top:10px;font-size:13px">
-  </div>
-  <div class="card" style="text-align:center">
-   <p class="small" style="margin:0">QR 碼（可以截圖貼到貼文或聊天）</p>
-   <div class="qr" id="mQR"></div>
-   <div class="row"><a class="big" id="mTest" href="#" style="min-height:46px;font-size:15px;background:transparent;color:var(--green2);border:2px solid var(--green2)">用這個連結打開皮克敏（測試）</a></div>
-   <p class="small">在自己手機上測試會打開遊戲，但不能加自己為好友。</p>
-  </div>
- </div>
-</section>
 
 <footer>非官方玩家工具，與 Nintendo、Scopely 無關。<br>好友碼只存在連結本身，本站不收集或儲存任何資料。</footer>
 </main>
-<script type="module" src="friend.js?v=75c522c6e6"></script>
+<script type="module" src="friend.js?v=2c66493d53"></script>
 </body></html>

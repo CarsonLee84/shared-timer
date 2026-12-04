@@ -107,6 +107,16 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .qr{width:180px;margin:8px auto 0;background:#fff;border-radius:12px;padding:8px}.qr svg{display:block;width:100%;height:auto}
 a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;border:2px solid var(--red);color:var(--red-ink);font-weight:700;text-decoration:none;font-size:15px}
 .fnote{font-size:13px;color:var(--mute);margin:10px 0 0}
+.mmode{display:flex;gap:8px;flex-wrap:wrap;border:0;padding:0;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mlab{font-size:14px;font-weight:600;color:var(--mute);margin:16px 0 6px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mgroup{display:grid;grid-template-columns:3em minmax(0,1fr);gap:8px;align-items:start;margin-bottom:8px}
+.mgroup>span{font-size:13px;color:var(--mute);padding-top:10px}
+.mchip{min-height:40px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.mchip i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-block}
+.mchip.on{border-color:var(--red);color:var(--red-ink);font-weight:700;background:color-mix(in srgb,var(--red) 8%,transparent)}
+
 </style></head><body>
 
 <header class="top band"><h1>共享倒數計時</h1>
@@ -157,11 +167,25 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <input id="mName" maxlength="20" placeholder="例如：Carson" autocomplete="off">
    <p class="err" id="mErr"></p>
   </div>
+  <div class="fcard">
+   <label>3. 用途</label>
+   <fieldset class="mmode"><legend class="sr">用途</legend>
+    <label class="seg"><input type="radio" name="mMode" value="friend" checked> 只加好友</label>
+    <label class="seg"><input type="radio" name="mMode" value="mush"> 🍄 揪打蘑菇</label>
+   </fieldset>
+   <div id="mushBox" hidden>
+    <p class="mlab">蘑菇大小</p><div class="mchips" id="mSize"></div>
+    <p class="mlab">蘑菇種類</p><div id="mType"></div>
+    <p class="mlab">還剩多久（選填）</p><div class="mchips" id="mLeft"></div>
+    <label for="mNote" class="mlab" style="display:block">備註（選填）</label>
+    <input id="mNote" maxlength="40" placeholder="例如：缺 3 人、5 分鐘後開打" autocomplete="off">
+   </div>
+  </div>
   <div id="mOut" hidden>
    <div class="fcard">
     <p class="fnote" style="margin:0 0 4px">你的好友碼</p>
     <p class="fshow" id="mCodeShow"></p>
-    <label for="mPost">3. 複製這段貼到 FB</label>
+    <label for="mPost">複製這段貼到 FB</label>
     <textarea id="mPost" readonly style="min-height:110px"></textarea>
     <div class="frow"><button class="pri fbig" id="mCopyPost" type="button">複製貼文</button></div>
     <div class="frow"><button id="mShare" type="button">分享…</button><button id="mCopyLink" type="button">只複製連結</button></div>
@@ -187,5 +211,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=59ec83fc63"></script>
+<script type="module" src="app.js?v=5cc964b822"></script>
 </body></html>

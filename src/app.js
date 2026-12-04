@@ -2,10 +2,15 @@ import { initializeApp } from "firebase/app";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "firebase/auth";
 import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, query, limit } from "firebase/firestore";
 import { getMessaging, getToken, deleteToken, isSupported } from "firebase/messaging";
-import { firebaseConfig, vapidPublicKey } from "./firebase-config.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
+import { firebaseConfig, vapidPublicKey, appCheckSiteKey } from "./firebase-config.js";
 import { initRaids } from "./raids.js";
 
 const fbApp = initializeApp(firebaseConfig);
+// App Check：目前只監測、不強制（Firebase 主控台未開啟強制執行），權杖效期在主控台設為 7 天
+try {
+  if (location.hostname === "carsonlee84.github.io") initializeAppCheck(fbApp, { provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey), isTokenAutoRefreshEnabled: true });
+} catch (e) { console.warn("App Check", e); }
 const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
 
@@ -388,6 +393,7 @@ function showTab(name) {
   }
   $(".tools").hidden = name !== "timers";
   $("#tabTitle").textContent = "・" + TABS[name].title;
+  if (raidsUI) raidsUI.setActive(name === "board");
   ls.set("cd-tab", name);
   window.scrollTo(0, 0);
 }
@@ -403,7 +409,9 @@ window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
     note("已加入群組 " + g + "。");
   } else setGroup(normCode(ls.get("cd-group")));
 }
+let raidsUI = null;
 showTab(location.hash.slice(1) || (new URLSearchParams(location.search).get("g") ? "timers" : ls.get("cd-tab")) || "timers");
-const raidsUI = initRaids(db, auth, (t) => { $("#rMsg").textContent = t; }, () => { history.replaceState(null, "", "#board"); showTab("board"); });
+raidsUI = initRaids(db, auth, (t) => { $("#rMsg").textContent = t; }, () => { history.replaceState(null, "", "#board"); showTab("board"); });
+raidsUI.setActive(curTab === "board");
 
 setInterval(() => tick(false), 250);

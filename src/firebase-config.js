@@ -11,3 +11,6 @@ export const firebaseConfig = {
 
 // Web Push (VAPID) public key from Project settings > Cloud Messaging > Web configuration.
 export const vapidPublicKey = "BBYdlR5C12IpQGSVGXufFngW9X6FBZSFtvLaQnfwlXbYDXqtyLwlkJf6mQ0AQJp5AzYbpjmaO9W5-XT8wpehrEg";
+
+// reCAPTCHA Enterprise 網站金鑰（公開值，只能在 carsonlee84.github.io 使用）
+export const appCheckSiteKey = "6Ld-Cz8uAAAAANADe7JkGY5-OtYlRxVYNDX5R9Mp";

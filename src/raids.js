@@ -193,7 +193,15 @@ export function initRaids(db, auth, note, onPublished) {
     const shown = list.filter((r) => r.d.endAt > now).length;
     $("#rCount").textContent = all.length ? (shown === live ? live + " 團進行中" : "顯示 " + shown + "／共 " + live + " 團") : "";
   }
-  function subscribe() {
+  // 只在「揪團列表」分頁、而且畫面在前景時才即時監聽，省 Firestore 讀取量
+  let authed = false, active = false;
+  function sync() {
+    const want = authed && active && document.visibilityState === "visible";
+    if (want) start();
+    else if (unsub) { unsub(); unsub = null; }
+  }
+  document.addEventListener("visibilitychange", sync);
+  function start() {
     if (unsub) return;
     const q = query(raids, where("endAt", ">", Date.now() - GRACE), orderBy("endAt"), limit(200));
     unsub = onSnapshot(q, (snap) => {
@@ -204,5 +212,8 @@ export function initRaids(db, auth, note, onPublished) {
     }, (e) => { console.error(e); loaded = true; render(); $("#rEmpty").hidden = true; $("#rNoMatch").hidden = true; note("揪團列表同步中斷了，請重新整理頁面。"); });
   }
   setInterval(render, 1000);
-  return { subscribe };
+  return {
+    subscribe() { authed = true; sync(); },
+    setActive(on) { active = on; sync(); },
+  };
 }

@@ -1,0 +1,319 @@
+import { initializeApp } from "firebase/app";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "firebase/auth";
+import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, query, limit } from "firebase/firestore";
+import { getMessaging, getToken, deleteToken, isSupported } from "firebase/messaging";
+import { firebaseConfig, vapidPublicKey } from "./firebase-config.js";
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+const $ = (s) => document.querySelector(s);
+const pad = (n) => String(n).padStart(2, "0");
+function fmt(ms) {
+  let t = Math.ceil(Math.max(0, ms) / 1000);
+  const d = Math.floor(t / 86400); t %= 86400;
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  if (d) return d + "天 " + pad(h) + ":" + pad(m) + ":" + pad(s);
+  if (h) return h + ":" + pad(m) + ":" + pad(s);
+  return pad(m) + ":" + pad(s);
+}
+function clock(ms) {
+  const d = new Date(ms), n = new Date();
+  const t = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  return d.toDateString() === n.toDateString() ? t : d.getMonth() + 1 + "/" + d.getDate() + " " + t;
+}
+const note = (t) => { $("#note").textContent = t; };
+function clean(d) {
+  const num = (v, f) => (typeof v === "number" && isFinite(v) ? v : f);
+  return {
+    label: String(d.label || "").slice(0, 60) || "未命名鬧鐘",
+    total: Math.max(0, num(d.total, 0)),
+    remaining: Math.max(0, num(d.remaining, 0)),
+    endAt: typeof d.endAt === "number" && isFinite(d.endAt) ? d.endAt : null,
+    running: d.running === true,
+    createdAt: num(d.createdAt, 0),
+    updatedAt: num(d.updatedAt, 0),
+  };
+}
+const left = (d, now) => (d.running && d.endAt ? d.endAt - now : d.remaining);
+const isDone = (d, now) => d.running && d.endAt != null && d.endAt <= now;
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+
+/* ---------- in-app sound: beeps, then the timer's name read aloud ---------- */
+let soundOn = ls.get("cd-sound") === "1", unlocked = false, el = null, actx = null, playing = false;
+function wav() {
+  const sr = 22050, dur = 2.4, n = Math.ceil(sr * dur), b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVE"); str(12, "fmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, n * 2, true);
+  const starts = []; for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) starts.push(k * 1.2 + i * 0.22);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr; let a = 0;
+    for (const s of starts) if (t >= s && t < s + 0.16) { const e = Math.min(1, (t - s) / 0.01, (s + 0.16 - t) / 0.02); a = 0.7 * e * Math.sin(2 * Math.PI * 880 * (t - s)); break; }
+    v.setInt16(44 + i * 2, Math.round(a * 32767), true);
+  }
+  return b;
+}
+function unlock() {
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  try {
+    if (!el) { el = new Audio(URL.createObjectURL(new Blob([wav()], { type: "audio/wav" }))); el.preload = "auto"; }
+    const p = el.play();
+    if (p && p.then) p.then(() => { unlocked = true; setTimeout(() => { if (!playing) { el.pause(); el.currentTime = 0; } }, 190); updSnd(); }).catch(() => {});
+  } catch (e) {}
+  try { if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } if (actx) actx.resume(); } catch (e) {}
+  try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
+}
+function synthBeeps() {
+  if (!actx) return;
+  try {
+    actx.resume();
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) {
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + k * 1.2 + i * 0.22;
+      o.frequency.value = 880; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35, t + 0.01); g.gain.linearRampToValueAtTime(0, t + 0.16);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.2);
+    }
+  } catch (e) {}
+}
+const queue = [];
+function ring(label) {
+  try { if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+  if (!soundOn) return; queue.push(label); if (!playing) playNext();
+}
+function playNext() {
+  const label = queue.shift(); if (label == null) { playing = false; return; }
+  playing = true;
+  if (el && unlocked) { el.currentTime = 0; const p = el.play(); if (p && p.catch) p.catch(synthBeeps); } else synthBeeps();
+  setTimeout(() => speak(label + "，時間到"), 2500);
+}
+function speak(text) {
+  let moved = false; const go = () => { if (!moved) { moved = true; setTimeout(playNext, 400); } };
+  try {
+    if (window.speechSynthesis && soundOn) {
+      const u = new SpeechSynthesisUtterance(text); u.lang = "zh-TW"; u.onend = go; u.onerror = go;
+      speechSynthesis.speak(u); setTimeout(go, 7000); return;
+    }
+  } catch (e) {}
+  go();
+}
+function stopAll() { queue.length = 0; playing = false; try { if (el) { el.pause(); el.currentTime = 0; } } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
+let wake = null;
+async function keepAwake() {
+  try { if (soundOn && navigator.wakeLock && !wake && document.visibilityState === "visible") { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (e) {}
+}
+function updSnd() {
+  const b = $("#snd"); b.classList.toggle("on", soundOn); b.setAttribute("aria-pressed", String(soundOn));
+  b.textContent = soundOn ? (unlocked ? "提示音：開" : "提示音：點畫面啟用") : "提示音：關";
+}
+$("#snd").onclick = () => {
+  soundOn = !soundOn; ls.set("cd-sound", soundOn ? "1" : "0");
+  if (soundOn) { unlock(); keepAwake(); } else { stopAll(); if (wake) { wake.release().catch(() => {}); wake = null; } }
+  updSnd();
+};
+document.addEventListener("pointerdown", (e) => { if (soundOn && !unlocked && e.target.id !== "snd") { unlock(); keepAwake(); } }, true);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { try { actx && actx.resume(); } catch (e) {} keepAwake(); tick(true); } });
+updSnd();
+
+/* ---------- push notifications (lock screen) ---------- */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let messaging = null, swReg = null;
+const pushReady = (async () => {
+  try {
+    if (!(await isSupported())) return false;
+    swReg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    messaging = getMessaging(fbApp);
+    return true;
+  } catch (e) { return false; }
+})();
+function pushState(t, on) { const b = $("#push"); b.textContent = t; b.classList.toggle("on", !!on); b.setAttribute("aria-pressed", String(!!on)); }
+async function saveToken() {
+  const token = await getToken(messaging, { vapidKey: vapidPublicKey, serviceWorkerRegistration: swReg });
+  if (!token) throw new Error("no token");
+  await setDoc(doc(db, "devices", token), { token, uid: auth.currentUser.uid, updatedAt: Date.now(), ua: navigator.userAgent.slice(0, 200) });
+  ls.set("cd-push-token", token);
+  return token;
+}
+async function initPush() {
+  const ok = await pushReady;
+  if (!ok) {
+    if (isIOS && !standalone) { pushState("鎖屏通知：需加入主畫面"); }
+    else { pushState("鎖屏通知：不支援"); }
+    return;
+  }
+  if (Notification.permission === "denied") { pushState("鎖屏通知：已封鎖"); return; }
+  if (Notification.permission === "granted" && ls.get("cd-push") === "1") {
+    pushState("鎖屏通知：開", true);
+    try { await saveToken(); } catch (e) { /* will retry next open */ }
+  } else pushState("鎖屏通知：關");
+}
+$("#push").onclick = async () => {
+  const ok = await pushReady;
+  if (!ok) { $("#installHelp").hidden = false; $("#installHelp").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (ls.get("cd-push") === "1" && Notification.permission === "granted") {
+    // turn off on this device
+    ls.del("cd-push");
+    const t = ls.get("cd-push-token");
+    try { if (t) await deleteDoc(doc(db, "devices", t)); await deleteToken(messaging); } catch (e) {}
+    ls.del("cd-push-token"); pushState("鎖屏通知：關"); return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") { pushState(perm === "denied" ? "鎖屏通知：已封鎖" : "鎖屏通知：關"); note("沒有取得通知權限。要開啟的話，請到手機的 設定 → 通知，找到這個 App 打開。"); return; }
+  pushState("鎖屏通知：設定中…", true);
+  try { await saveToken(); ls.set("cd-push", "1"); pushState("鎖屏通知：開", true); note("鎖屏通知已開啟：任何計時器時間到，這支裝置都會收到通知。"); }
+  catch (e) { pushState("鎖屏通知：關"); note("通知設定失敗，請稍後再試一次。"); console.error(e); }
+};
+
+/* ---------- cards ---------- */
+const T = new Map(), busy = new Set(), rang = new Set();
+let loaded = false, lastOrder = "";
+function mk(id) {
+  const card = document.createElement("article"); card.className = "card";
+  card.appendChild($("#cardTpl").content.cloneNode(true));
+  const q = (s) => card.querySelector(s);
+  const t = { id, el: card, d: null, delArm: 0, p: { lbl: q(".clabel"), num: q(".cnum"), sub: q(".csub"), arc: q(".carc"), go: q("[data-a=go]"), pz: q("[data-a=pz]"), del: q("[data-a=del]") } };
+  card.addEventListener("click", (e) => { const b = e.target.closest("button[data-a]"); if (b) act(t, b.dataset.a); });
+  return t;
+}
+function upsert(id, d) { let t = T.get(id); if (!t) { t = mk(id); T.set(id, t); } t.d = d; return t; }
+function drop(id) { const t = T.get(id); if (t) { t.el.remove(); T.delete(id); } }
+function setTxt(n, v) { if (n.textContent !== v) n.textContent = v; }
+function draw(t, now) {
+  const d = t.d, p = t.p, r = left(d, now), done = isDone(d, now), paused = !d.running && d.remaining > 0 && d.remaining < d.total;
+  const alarm = done && now - d.endAt < 300000;
+  setTxt(p.lbl, d.label); setTxt(p.num, done ? "時間到" : fmt(r));
+  setTxt(p.sub, done ? clock(d.endAt) + " 已結束" : d.running ? "預計 " + clock(d.endAt) + " 結束" : paused ? "已暫停・共 " + fmt(d.total) : "尚未開始・共 " + fmt(d.total));
+  const frac = d.total > 0 ? Math.min(1, Math.max(0, r / d.total)) : 0;
+  p.arc.style.strokeDashoffset = String(1000 * (1 - frac)); p.arc.style.opacity = frac <= 0 && !done ? "0" : "1";
+  t.el.classList.toggle("done", done); t.el.classList.toggle("alarm", alarm); t.el.classList.toggle("old", done && !alarm); t.el.classList.toggle("paused", paused);
+  p.go.hidden = d.running && !done; setTxt(p.go, paused ? "繼續" : done ? "再來一次" : "開始"); p.pz.hidden = !d.running || done;
+  if (t.delArm && now > t.delArm) { t.delArm = 0; p.del.classList.remove("warn"); setTxt(p.del, "刪除"); }
+  const key = t.id + ":" + d.endAt;
+  if (done && !rang.has(key)) { rang.add(key); if (now - d.endAt < 60000) ring(d.label); }
+  return done ? (alarm ? [0, -d.endAt] : [3, -d.endAt]) : d.running ? [1, d.endAt] : [2, -d.createdAt];
+}
+function tick(force) {
+  if (!loaded) return;
+  const now = Date.now(), list = []; let ringing = null, run = 0, anyDone = false;
+  for (const t of T.values()) { const k = draw(t, now); list.push([k, t]); if (k[0] === 0 && !ringing) ringing = t.d.label; if (k[0] === 1) run++; if (k[0] === 0 || k[0] === 3) anyDone = true; }
+  list.sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]);
+  const order = list.map((x) => x[1].id).join(",");
+  if (force || order !== lastOrder) { lastOrder = order; const g = $("#grid"); for (const [, t] of list) g.appendChild(t.el); }
+  $("#loading").hidden = true; $("#empty").hidden = T.size > 0; $("#clr").hidden = !anyDone;
+  setTxt($("#count"), T.size ? run + " 個倒數中・共 " + T.size + " 個" : "");
+  document.title = ringing ? "時間到・" + ringing : run ? run + " 個倒數中・共享倒數計時" : "共享倒數計時";
+}
+
+/* ---------- shared data ---------- */
+const timers = collection(db, "timers");
+function fail(e) { console.error(e); note(e && e.code === "permission-denied" ? "沒有權限修改，請重新整理頁面再試。" : "沒有同步成功，請檢查網路後再試一次。"); }
+async function save(t, next) {
+  if (busy.has(t.id)) return; busy.add(t.id);
+  const prev = t.d; next.updatedAt = Date.now(); t.d = clean(next); tick(true);
+  try { await setDoc(doc(timers, t.id), { ...t.d }); } catch (e) { t.d = prev; tick(true); fail(e); } finally { busy.delete(t.id); }
+}
+async function remove(t) { drop(t.id); tick(true); try { await deleteDoc(doc(timers, t.id)); } catch (e) { fail(e); } }
+async function create(d) {
+  const now = Date.now(); d.createdAt = now; d.updatedAt = now; const c = clean(d);
+  const ref = doc(timers); upsert(ref.id, c); tick(true); busy.add(ref.id);
+  try { await setDoc(ref, { ...c }); } catch (e) { drop(ref.id); tick(true); fail(e); } finally { busy.delete(ref.id); }
+}
+function act(t, a) {
+  const d = t.d, now = Date.now();
+  if (a === "go") { const r = isDone(d, now) || d.remaining <= 0 ? d.total : d.remaining; if (r > 0) save(t, { ...d, running: true, endAt: now + r, remaining: r }); }
+  else if (a === "pz") { if (d.running) save(t, { ...d, running: false, remaining: Math.max(0, d.endAt - now), endAt: null }); }
+  else if (a === "rst") save(t, { ...d, running: false, endAt: null, remaining: d.total });
+  else if (a === "plus") {
+    if (d.running) { if (d.endAt <= now) save(t, { ...d, endAt: now + 60000, total: 60000, remaining: 60000 }); else save(t, { ...d, endAt: d.endAt + 60000, total: d.total + 60000 }); }
+    else save(t, { ...d, remaining: d.remaining + 60000, total: d.total + 60000 });
+  } else if (a === "del") {
+    if (t.delArm && now <= t.delArm) remove(t);
+    else { t.delArm = now + 3000; t.p.del.classList.add("warn"); t.p.del.textContent = "確定刪除？"; }
+  }
+}
+let clrArm = 0;
+$("#clr").onclick = async () => {
+  const now = Date.now();
+  if (!clrArm || now > clrArm) { clrArm = now + 3000; $("#clr").classList.add("warn"); $("#clr").textContent = "確定清除？"; setTimeout(() => { $("#clr").classList.remove("warn"); $("#clr").textContent = "清除已結束"; }, 3000); return; }
+  clrArm = 0; for (const t of [...T.values()]) if (isDone(t.d, Date.now())) await remove(t);
+};
+
+let unsub = null;
+const loadTimer = setTimeout(() => { if (!loaded) note("還連不到伺服器，請檢查網路。"); }, 10000);
+onAuthStateChanged(auth, (user) => {
+  if (!user || unsub) return;
+  unsub = onSnapshot(query(timers, limit(200)), (snap) => {
+    clearTimeout(loadTimer); if (/連不到/.test($("#note").textContent)) note("");
+    const seen = new Set(), now = Date.now();
+    for (const ds of snap.docs) {
+      seen.add(ds.id); const d = clean(ds.data());
+      if (!loaded && isDone(d, now) && now - d.endAt >= 60000) rang.add(ds.id + ":" + d.endAt);
+      if (!busy.has(ds.id)) upsert(ds.id, d);
+    }
+    for (const id of [...T.keys()]) if (!seen.has(id) && !busy.has(id)) drop(id);
+    loaded = true; tick(true);
+  }, (e) => { console.error(e); loaded = true; tick(true); note("同步中斷了，請重新整理頁面。"); });
+  initPush();
+});
+signInAnonymously(auth).catch((e) => { console.error(e); note("登入失敗，請重新整理頁面。"); });
+
+$("#fs").onclick = () => {
+  const st = $(".timers");
+  if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+  if (st.requestFullscreen) st.requestFullscreen().catch(() => note("這個瀏覽器不允許全螢幕。"));
+  else note("這個瀏覽器不支援頁面全螢幕，手機可以橫放觀看。");
+};
+if (isIOS && !standalone) $("#installHelp").hidden = false;
+
+/* ---------- form ---------- */
+const f = $("#f"), modeVal = () => f.querySelector("input[name=mode]:checked").value;
+// presets: 4:30 to 11:30 in 30-second steps (15 buttons)
+$("#chips").innerHTML = Array.from({ length: 15 }, (_, i) => 270 + i * 30)
+  .map((s) => '<button type="button" data-s="' + s + '">' + Math.floor(s / 60) + (s % 60 ? " 分 30 秒" : " 分") + "</button>").join("");
+function syncMode() { const at = modeVal() === "at"; $("#durBox").hidden = at; $("#atBox").hidden = !at; $("#save").hidden = at; }
+f.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { syncMode(); saveDraft(); }));
+f.querySelectorAll("#chips button").forEach((b) => (b.onclick = () => {
+  const s = +b.dataset.s; $("#ih").value = Math.floor(s / 3600); $("#im").value = Math.floor((s % 3600) / 60); $("#is").value = s % 60;
+  f.querySelectorAll("#chips button").forEach((x) => x.classList.toggle("on", x === b)); saveDraft();
+}));
+["ih", "im", "is"].forEach((id) => $("#" + id).addEventListener("input", () => f.querySelectorAll("#chips button").forEach((x) => x.classList.remove("on"))));
+function localInput(ms) { const d = new Date(ms); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); }
+function saveDraft() { try { sessionStorage.setItem("cd-draft2", JSON.stringify({ n: $("#iname").value, h: $("#ih").value, m: $("#im").value, s: $("#is").value, mode: modeVal(), at: $("#iat").value })); } catch (e) {} }
+f.addEventListener("input", saveDraft);
+(function fill() {
+  let d = null; try { d = JSON.parse(sessionStorage.getItem("cd-draft2") || "null"); } catch (e) {}
+  if (d) { $("#iname").value = d.n || ""; $("#ih").value = d.h; $("#im").value = d.m; $("#is").value = d.s; }
+  $("#iat").value = d && d.at ? d.at : localInput(Math.ceil((Date.now() + 3600000) / 300000) * 300000);
+  if (d && d.mode === "at") f.querySelector("input[value=at]").checked = true;
+  syncMode();
+})();
+function apply(start) {
+  const err = $("#err"); err.textContent = "";
+  const label = $("#iname").value.trim() || "未命名鬧鐘", now = Date.now();
+  let d;
+  if (modeVal() === "at") {
+    const end = new Date($("#iat").value).getTime();
+    if (!isFinite(end)) { err.textContent = "請選擇結束時間。"; return; }
+    if (end <= now) { err.textContent = "結束時間要晚於現在。"; return; }
+    d = { label, total: end - now, remaining: end - now, endAt: end, running: true };
+  } else {
+    const h = +$("#ih").value || 0, m = +$("#im").value || 0, s = +$("#is").value || 0;
+    if (h < 0 || m < 0 || s < 0) { err.textContent = "時間不能是負數。"; return; }
+    const ms = ((h * 60 + m) * 60 + s) * 1000;
+    if (ms <= 0) { err.textContent = "請輸入大於 0 的倒數時間。"; return; }
+    d = start ? { label, total: ms, remaining: ms, endAt: now + ms, running: true } : { label, total: ms, remaining: ms, endAt: null, running: false };
+  }
+  if (!auth.currentUser) { err.textContent = "還在連線中，請稍等一下再按。"; return; }
+  create(d); $("#iname").value = ""; saveDraft();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+f.addEventListener("submit", (e) => { e.preventDefault(); apply(true); });
+$("#save").onclick = () => apply(false);
+
+setInterval(() => tick(false), 250);

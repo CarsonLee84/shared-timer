@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // Shared timers: anyone signed in (anonymous is fine) can read, create, change and delete.
+    match /timers/{id} {
+      allow read: if signedIn();
+      allow delete: if signedIn();
+      allow create, update: if signedIn() && validTimer(request.resource.data);
+    }
+
+    function validTimer(d) {
+      return d.keys().hasOnly(['label', 'total', 'remaining', 'endAt', 'running', 'createdAt', 'updatedAt', 'notifiedEndAt'])
+        && d.label is string && d.label.size() <= 60
+        && d.total is number && d.total >= 0 && d.total <= 8640000000
+        && d.remaining is number && d.remaining >= 0
+        && (d.endAt == null || d.endAt is number)
+        && d.running is bool;
+    }
+
+    // Push tokens: each device writes only its own entry; nobody can list them from the app.
+    match /devices/{token} {
+      allow read: if false;
+      allow create, update: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.token == token
+        && request.resource.data.keys().hasOnly(['token', 'uid', 'updatedAt', 'ua']);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

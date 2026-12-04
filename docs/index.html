@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>共享倒數計時</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="倒數計時">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121416" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15171a,#f2f3f4);--mute:light-dark(#5b616a,#9ca3ab);--track:light-dark(#eceef1,#262a2f);--line:light-dark(#dde1e5,#30353b);--field:light-dark(#f5f6f8,#1b1e22);--red:#e5322d;--red-ink:light-dark(#c8231e,#ff6a5f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.band{padding:clamp(18px,3vw,32px) max(5vw,16px)}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans TC",sans-serif;font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+button{font:500 15px/1 "Noto Sans TC",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.on,button.warn{border-color:var(--red);color:var(--red-ink);font-weight:700}
+[hidden]{display:none!important}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:12px;border-bottom:1px solid var(--line)}
+.top h1{font-size:19px}
+.top h1::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-inline-end:10px;vertical-align:1px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+
+main{max-width:1240px;margin:0 auto}
+.listHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.listHead h2{font-size:22px}
+.count{color:var(--mute);font-size:14px;margin-inline-start:10px;font-weight:500}
+.note{font-size:14px;color:var(--mute);margin:0 0 12px;max-width:62ch}
+.note:empty{display:none}
+.help{border:1px solid var(--red);border-radius:16px;padding:14px 16px;margin:0 0 14px;max-width:640px;font-size:15px}
+.help h3{font-size:16px;margin-bottom:6px}
+.help ol{margin:6px 0 0;padding-inline-start:1.3em}
+.help p{margin:6px 0 0;color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.empty{border:1px dashed var(--line);border-radius:18px;padding:40px 20px;text-align:center;color:var(--mute);margin:0}
+.card{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--bg)}
+.ring{position:relative;width:104px;aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.track{fill:none;stroke:var(--track);stroke-width:16}
+.carc{fill:none;stroke:var(--red);stroke-width:16;stroke-linecap:round;stroke-dasharray:1000;transition:stroke-dashoffset .3s linear}
+.face{fill:var(--field)}
+.clabel{font-size:19px;overflow-wrap:anywhere}
+.cnum{font:800 clamp(34px,6vw,44px)/1.05 "Red Hat Display",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;margin:4px 0 2px}
+.csub{font-size:13px;color:var(--mute);margin:0 0 10px}
+.cbtn{display:flex;flex-wrap:wrap;gap:6px}
+.cbtn button{min-height:40px;padding:0 13px;font-size:14px}
+.card.paused .carc{stroke:var(--mute)}
+.card.done{border-color:var(--red)}
+.card.done .cnum{color:var(--red-ink)}
+.card.done .carc{stroke-dashoffset:0!important}
+.card.alarm{animation:flash 1s ease-in-out infinite}
+.card.alarm .carc{animation:pulse 1s ease-in-out infinite}
+.card.old{opacity:.72}
+@keyframes pulse{50%{opacity:.3}}
+@keyframes flash{50%{background:color-mix(in srgb,var(--red) 12%,var(--bg))}}
+.timers:fullscreen{background:var(--bg);overflow:auto}
+.timers:fullscreen .cbtn,.timers:fullscreen .help,.timers:fullscreen #clr{display:none}
+.timers:fullscreen .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
+.timers:fullscreen .cnum{font-size:64px}
+@media(max-width:420px){.card{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:14px}.ring{width:76px}}
+
+.setup{border-top:1px solid var(--line)}
+.setup h2{font-size:22px;margin-bottom:6px}
+.setup .lead{color:var(--mute);font-size:14px;margin:0 0 18px}
+form{display:grid;gap:16px;max-width:600px}
+label{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--mute)}
+input{font:16px/1.4 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+input[type=number]{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+fieldset{border:0;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap}
+legend{font-size:14px;font-weight:500;color:var(--mute);margin-bottom:6px;padding:0}
+.seg{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);cursor:pointer}
+.seg:has(input:checked){border-color:var(--red);color:var(--red-ink)}
+.seg input{width:auto;min-height:0;accent-color:var(--red)}
+.hms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:40px;padding:0 14px;font-size:14px}
+.err{color:var(--red-ink);font-size:14px;margin:0}.err:empty{display:none}
+.fine{font-size:13px;color:var(--mute);margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+</style></head><body>
+
+<header class="top band"><h1>共享倒數計時</h1>
+ <div class="tools"><button id="push" type="button" aria-pressed="false">鎖屏通知：…</button><button id="snd" type="button" aria-pressed="false">提示音：關</button><button id="fs" type="button">全螢幕</button></div></header>
+
+<main>
+ <section class="timers band" aria-label="計時器">
+  <div class="listHead"><h2>計時器<span class="count" id="count"></span></h2><button id="clr" type="button" hidden>清除已結束</button></div>
+  <p id="note" class="note" aria-live="polite"></p>
+  <div id="installHelp" class="help" hidden>
+   <h3>iPhone 要先加入主畫面，才收得到鎖屏通知</h3>
+   <ol><li>用 <b>Safari</b> 打開這個網址</li><li>點下方的「分享」按鈕 → <b>加入主畫面</b></li><li>從主畫面的「倒數計時」圖示打開</li><li>按上方的 <b>鎖屏通知</b>，再允許通知</li></ol>
+   <p>需要 iOS 16.4 以上。沒加入主畫面也能看、能設定計時器，只是收不到鎖屏通知。</p>
+  </div>
+  <div id="grid" class="grid" aria-live="off"></div>
+  <p id="empty" class="empty" hidden>目前沒有計時器，在下方新增第一個。</p>
+  <p id="loading" class="empty">連線中…</p>
+ </section>
+
+ <section class="setup band" aria-label="新增計時">
+  <h2>新增計時</h2>
+  <p class="lead">新增的計時器會加到上方，和其他計時器同時跑；所有人的畫面同步更新。</p>
+  <form id="f" novalidate>
+   <label for="iname">鬧鐘名稱<input id="iname" maxlength="60" autocomplete="off" placeholder="例如：午會開始、簡報截止"></label>
+   <fieldset><legend>倒數方式</legend>
+    <label class="seg"><input type="radio" name="mode" value="dur" checked> 倒數時長</label>
+    <label class="seg"><input type="radio" name="mode" value="at"> 到指定時間</label></fieldset>
+   <div id="durBox">
+    <div class="hms"><label for="ih">時<input id="ih" type="number" min="0" max="999" inputmode="numeric" value="0"></label><label for="im">分<input id="im" type="number" min="0" max="59" inputmode="numeric" value="5"></label><label for="is">秒<input id="is" type="number" min="0" max="59" inputmode="numeric" value="0"></label></div>
+    <div class="chips" id="chips"></div>
+   </div>
+   <div id="atBox" hidden><label for="iat">結束時間<input id="iat" type="datetime-local" step="1"></label></div>
+   <p id="err" class="err" role="alert"></p>
+   <div class="row"><button class="pri" type="submit">新增並開始</button><button type="button" id="save">新增，先不開始</button></div>
+   <p class="fine">「鎖屏通知」開啟後，任何計時器時間到都會推播到這支裝置，鎖定螢幕也收得到。「提示音」是 App 開著時的響鈴和唸名稱。</p>
+  </form>
+ </section>
+</main>
+
+<template id="cardTpl"><div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="face" cx="100" cy="100" r="78"/><circle class="track" cx="100" cy="100" r="88"/><circle class="carc" cx="100" cy="100" r="88" pathLength="1000"/></svg></div>
+<div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
+<div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
+
+<script type="module" src="app.js"></script>
+</body></html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>點一下加皮克敏好友｜蘑菇達人</title>
+<meta name="description" content="把皮克敏 Bloom 好友碼變成連結：手機點一下就打開遊戲加好友，不用再手動輸入 12 位數字。非官方玩家工具。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="點一下連結，直接加皮克敏好友">
+<meta property="og:description" content="手機點連結就打開皮克敏 Bloom 加好友，不用再切視窗、手動輸入好友碼。">
+<meta property="og:image" content="https://carsonlee84.github.io/shared-timer/f/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="theme-color" content="#1f7a4d">
+<link rel="icon" href="../icon-192.png?v=4">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8f5,#101814);--card:light-dark(#ffffff,#18221d);--ink:light-dark(#14231b,#eaf3ee);--mute:light-dark(#56685e,#9db3a7);--line:light-dark(#d9e5de,#2a3a31);--green:#1f7a4d;--green2:light-dark(#1f7a4d,#4fc488);--warn:light-dark(#fff6d6,#3a3214)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;line-height:1.25;margin:8px 0 6px}
+.lead{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px}
+.code{font:800 clamp(34px,10vw,46px)/1.1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em;text-align:center;margin:6px 0 16px;white-space:nowrap}
+.who{text-align:center;color:var(--mute);margin:0}
+a.big,button.big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border-radius:999px;border:0;background:var(--green);color:#fff;font:700 19px/1 inherit;text-decoration:none;cursor:pointer}
+button{font:600 15px/1 inherit;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--green2);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:1 1 auto}
+.tip{background:var(--warn);border-radius:14px;padding:12px 14px;font-size:14px;margin:12px 0 0}
+.tip b{font-weight:700}
+.tip a.big.alt{margin-top:10px;min-height:46px;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+
+.qr{width:180px;margin:6px auto 0;background:#fff;border-radius:12px;padding:8px}
+.qr svg{display:block;width:100%;height:auto}
+.small{font-size:13px;color:var(--mute)}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 6px}
+textarea,input{width:100%;font:16px/1.5 inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+.err{color:#c8231e;font-size:14px;margin:8px 0 0}.err:empty{display:none}
+.show{font:800 24px/1.2 ui-rounded,system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:0 0 10px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--mute);font-size:14px}
+ol{padding-inline-start:1.3em;margin:8px 0 0}
+.mush{border-width:2px}.mtitle{font-weight:800;font-size:20px;margin:0;display:flex;align-items:center;gap:10px}.mtitle i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}.mleft{font:700 17px/1.4 inherit;margin:6px 0 0;color:var(--green2)}.mleft.over{color:var(--mute)}.mnote{margin:6px 0 0;color:var(--mute)}.mnote:empty{display:none}
+.mk{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:2px solid var(--green2);border-radius:999px;color:var(--green2);font-weight:700;font-size:16px;text-decoration:none;background:transparent}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}
+.topbar img{width:30px;height:30px;border-radius:8px}
+.topbar .home{font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;white-space:nowrap}
+footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
+[hidden]{display:none!important}
+</style></head><body>
+<main>
+<header class="topbar">
+ <a class="brand" href="../"><img src="../icon-192.png?v=4" alt="">蘑菇達人</a>
+ <a class="home" href="../">回到蘑菇達人 →</a>
+</header>
+
+
+<section id="make" hidden>
+ <h1>做一個加好友連結</h1>
+ <p class="lead">貼上你的皮克敏好友碼，就會變成一個連結。朋友用手機點一下，就會打開皮克敏直接加你好友，不用再手動輸入 12 位數字。</p>
+ <div class="card">
+  <label for="mInput">好友碼（12 位數字）</label>
+  <textarea id="mInput" inputmode="numeric" autocomplete="off" placeholder="在皮克敏按「複製」好友碼後貼在這裡，例如 1234 5678 9012"></textarea>
+  <div class="row"><button id="mPaste" type="button">從剪貼簿貼上</button></div>
+  <label for="mName" style="margin-top:14px">暱稱（選填，會顯示在連結頁上）</label>
+  <input id="mName" maxlength="20" autocomplete="off" placeholder="例如：南港陳小美">
+  <p class="err" id="mErr"></p>
+ </div>
+ <div class="card" id="mOut" hidden>
+  <p class="who" style="text-align:left;margin:0 0 4px">你的好友碼</p>
+  <p class="show" id="mShow"></p>
+  <label for="mLink">你的加好友連結</label>
+  <input id="mLink" readonly>
+  <div class="row"><button id="mCopy" type="button" class="pri">複製連結</button><button id="mShare" type="button">分享…</button></div>
+  <label for="mText" style="margin-top:14px">或直接複製這段文字貼到 FB／LINE</label>
+  <textarea id="mText" readonly></textarea>
+  <div class="row"><button id="mCopyText" type="button">複製文字</button><a id="mTry" class="small" href="#" target="_blank" rel="noopener" style="align-self:center;text-align:center">預覽連結頁 →</a></div>
+ </div>
+ <p class="small" style="text-align:center">要揪人打蘑菇、讓大家在揪團列表看到？<a href="../#raid">到蘑菇達人發布揪團 →</a></p>
+</section>
+
+<section id="visit" hidden>
+ <h1>點一下，加皮克敏好友</h1>
+ <div class="card mush" id="vMush" hidden>
+  <p class="mtitle"><i id="vDot"></i><span id="vMushLabel"></span></p>
+  <p class="mleft" id="vLeft"></p>
+  <p class="mnote" id="vNote"></p>
+ </div>
+ <div class="card">
+  <p class="who" id="vName">好友碼</p>
+  <div class="code" id="vCode"></div>
+  <a class="big" id="vOpen" href="#">🌱 打開皮克敏加好友</a>
+  <div class="row"><a id="vMake" class="mk" href="./">🔗 我也要做自己的加好友連結</a></div>
+  <div class="tip" id="vInApp" hidden>
+   按了綠色按鈕<b>卻跑去 App Store</b>？改用瀏覽器打開這一頁，再按一次綠色按鈕：
+   <a class="big alt" id="vExt" href="#">改用 Safari 打開這一頁</a>
+  </div>
+  <details><summary>還是沒反應？</summary>
+   <ol><li>確認手機有安裝皮克敏 Bloom。</li><li>改用 Safari／Chrome 打開這一頁再按一次。</li><li>或照上面的好友碼，到遊戲裡手動輸入。</li></ol>
+  </details>
+ </div>
+ <div class="card" style="text-align:center">
+  <p class="small" style="margin:0">在電腦上看？用手機掃這個 QR 碼</p>
+  <div class="qr" id="vQR"></div>
+ </div>
+</section>
+
+
+<footer>蘑菇達人・非官方玩家工具，與 Nintendo、Scopely 無關。<br>好友碼只存在連結本身，不會被儲存。本站用 Google Analytics 統計匿名的使用次數，不含好友碼與暱稱。</footer>
+</main>
+<script type="module" src="friend.js?v=623e6353b1"></script>
+</body></html>

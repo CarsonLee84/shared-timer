@@ -165,3 +165,14 @@ export function initMaker(landingBase) {
   };
   syncChips(); build();
 }
+
+// 卡片上的「分享」：手機叫出系統分享選單（LINE、Messenger…），電腦或不支援時改成複製文字
+export async function shareText(text, btn) {
+  if (navigator.share) {
+    try { await navigator.share({ text }); return "share"; }
+    catch (e) { if (e && e.name === "AbortError") return "cancel"; }
+  }
+  await copy(text, btn);
+  setTimeout(() => { btn.textContent = "分享"; }, 2000);
+  return "copy";
+}

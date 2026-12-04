@@ -3,7 +3,7 @@
 import { collection, doc, onSnapshot, setDoc, deleteDoc, query, where, orderBy, limit } from "firebase/firestore";
 import { track } from "./analytics.js";
 import { $, SIZES, TYPE_GROUPS, mushLabel, mushColor, validSize, validType, findCode, findReferral, pretty, gameLink,
-  landingLink, cleanName, cleanNote, copy, hhmm } from "./friend-core.js";
+  landingLink, cleanName, cleanNote, copy, hhmm, shareText } from "./friend-core.js";
 
 const LANDING = new URL("f/", location.href.split("#")[0].split("?")[0]).href;
 
@@ -141,7 +141,13 @@ export function initRaids(db, auth, note, onPublished) {
     const el = $("#raidTpl").content.firstElementChild.cloneNode(true);
     const q = (s) => el.querySelector(s);
     const r = { id, el, d: null, p: { dot: q(".rdot"), title: q(".rtitle"), mine: q(".rmine"), left: q(".rleft"), note: q(".rnote"), who: q(".rwho"), join: q(".rjoin"), self: q(".rself"), cp: q(".rcopy"), del: q(".rdel") }, delArm: 0 };
-    r.p.cp.onclick = () => copy(r.d.code, r.p.cp);
+    r.p.cp.onclick = async () => {
+      const d = r.d; if (!d) return;
+      const link = landingLink(LANDING, { code: d.code, name: d.name, ref: "", size: d.size, type: d.type, end: d.endAt, note: d.note });
+      const text = "🍄 揪打蘑菇：" + (mushLabel(d.size, d.type) || "蘑菇") + "\n⏰ 到 " + hhmm(d.endAt) + " 結束" + (d.note ? "\n📝 " + d.note : "") +
+        "\n👉 手機點連結，直接打開皮克敏加主揪好友：\n" + link;
+      track("raid_share", { via: await shareText(text, r.p.cp) });
+    };
     r.p.join.addEventListener("click", (e) => { if (e.isTrusted) track("raid_add_friend", { from: "button" }); });
     // 點卡片任何地方（按鈕以外）也會打開皮克敏加好友
     el.addEventListener("click", (e) => {

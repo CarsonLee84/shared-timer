@@ -2,7 +2,7 @@
 // 每個裝置（匿名帳號）同時只有一則幫打登記：文件 ID = 使用者 uid，再報一次會覆蓋。
 import { collection, doc, onSnapshot, setDoc, deleteDoc, query, where, orderBy, limit } from "firebase/firestore";
 import { track } from "./analytics.js";
-import { $, findCode, findReferral, pretty, gameLink, cleanName, copy, hhmm } from "./friend-core.js";
+import { $, findCode, findReferral, pretty, gameLink, cleanName, copy, hhmm, shareText } from "./friend-core.js";
 
 const LANDING = new URL("f/", location.href.split("#")[0].split("?")[0]).href;
 const MINS = [5, 10, 15, 20, 25, 30];
@@ -142,7 +142,13 @@ export function initWarriors(db, auth, note, onPublished) {
     const el = $("#warriorTpl").content.firstElementChild.cloneNode(true);
     const q = (s) => el.querySelector(s);
     const r = { id, el, d: null, p: { title: q(".rtitle"), mega: q(".wmega"), mine: q(".rmine"), left: q(".rleft"), who: q(".rwho"), join: q(".rjoin"), self: q(".rself"), cp: q(".rcopy"), del: q(".rdel") }, delArm: 0 };
-    r.p.cp.onclick = () => copy(r.d.code, r.p.cp);
+    r.p.cp.onclick = async () => {
+      const d = r.d; if (!d) return;
+      const link = warriorLink({ code: d.code, name: d.name, power: d.power, mega: d.mega, end: d.endAt });
+      const text = "⚔️ 有人要幫打蘑菇！戰力 " + fmtPower(d.power) + (d.mega ? "・有大聲公 📣" : "") + "\n⏰ 到 " + hhmm(d.endAt) + " 前都在線" +
+        "\n👉 主揪點連結，直接打開皮克敏加他好友，加完邀他進蘑菇：\n" + link;
+      track("warrior_share", { via: await shareText(text, r.p.cp) });
+    };
     r.p.join.addEventListener("click", (e) => { if (e.isTrusted) track("warrior_add_friend", { from: "button" }); });
     el.addEventListener("click", (e) => {
       if (e.target.closest("button, a") || !r.d || (auth.currentUser && r.id === auth.currentUser.uid)) return;

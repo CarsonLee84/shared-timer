@@ -266,17 +266,31 @@ async function copyText(text, btn) {
 
 /* ---------- shared data ---------- */
 function fail(e) { console.error(e); note(e && e.code === "permission-denied" ? "沒有權限修改，請重新整理頁面再試。" : "沒有同步成功，請檢查網路後再試一次。"); }
+// 後端自動刪除：expireAt 到了 Firestore TTL 會刪掉（跑中的：結束後 1 天；暫停的：最後修改後 1 天）
+const DAY = 86400000;
+const withExpiry = (d) => ({ ...d, expireAt: new Date((d.running && d.endAt ? d.endAt : Date.now()) + DAY) });
 async function save(t, next) {
   if (busy.has(t.id)) return; busy.add(t.id);
   const prev = t.d; next.updatedAt = Date.now(); t.d = clean(next); tick(true);
-  try { await setDoc(doc(timers, t.id), { ...t.d }); } catch (e) { t.d = prev; tick(true); fail(e); } finally { busy.delete(t.id); }
+  try { await setDoc(doc(timers, t.id), withExpiry(t.d)); } catch (e) { t.d = prev; tick(true); fail(e); } finally { busy.delete(t.id); }
 }
 async function remove(t) { drop(t.id); tick(true); try { await deleteDoc(doc(timers, t.id)); } catch (e) { fail(e); } }
+// 結束 10 分鐘後自動從列表移除：群組裡任何一台開著的裝置看到就順手刪（各裝置錯開 0–20 秒，減少重複刪除）
+const PURGE_AFTER = 10 * 60000, purgeJitter = Math.random() * 20000;
+function autoPurge(now) {
+  if (!timers) return;
+  for (const t of [...T.values()]) {
+    if (busy.has(t.id) || !isDone(t.d, now) || now - t.d.endAt < PURGE_AFTER + purgeJitter) continue;
+    drop(t.id); tick(true);
+    deleteDoc(doc(timers, t.id)).catch((e) => console.warn("auto purge", e));
+  }
+}
+setInterval(() => autoPurge(Date.now()), 5000);
 async function create(d) {
   if (!timers) return;
   const now = Date.now(); d.createdAt = now; d.updatedAt = now; const c = clean(d);
   const ref = doc(timers); upsert(ref.id, c); tick(true); busy.add(ref.id);
-  try { await setDoc(ref, { ...c }); } catch (e) { drop(ref.id); tick(true); fail(e); } finally { busy.delete(ref.id); }
+  try { await setDoc(ref, withExpiry(c)); } catch (e) { drop(ref.id); tick(true); fail(e); } finally { busy.delete(ref.id); }
 }
 function act(t, a) {
   const d = t.d, now = Date.now();

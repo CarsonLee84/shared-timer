@@ -14,7 +14,9 @@ service cloud.firestore {
     function validGroup(g) { return g.matches('^[A-Z0-9]{4,12}$'); }
 
     function validTimer(d) {
-      return d.keys().hasOnly(['label', 'total', 'remaining', 'endAt', 'running', 'createdAt', 'updatedAt', 'notifiedEndAt'])
+      return d.keys().hasOnly(['label', 'total', 'remaining', 'endAt', 'running', 'createdAt', 'updatedAt', 'notifiedEndAt', 'expireAt'])
+        // expireAt：Firestore TTL 自動刪除用（選填，舊版網頁不會帶）
+        && (!('expireAt' in d) || (d.expireAt is timestamp && d.expireAt < request.time + duration.value(102, 'd')))
         && d.label is string && d.label.size() <= 60
         && d.total is number && d.total >= 0 && d.total <= 8640000000
         && d.remaining is number && d.remaining >= 0

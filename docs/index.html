@@ -132,7 +132,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 .bseg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .wmega{font-size:12px;font-weight:700;color:#8a4b00;background:#ffe9b8;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .rcard{border:2px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--bg)}
-.rhead{display:flex;align-items:center;gap:10px}
+.rhead{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
 .rdot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
 .rtitle{font-size:18px;flex:1}
 .rmine{font-size:12px;font-weight:700;color:var(--red-ink);border:1px solid var(--red);border-radius:999px;padding:2px 8px}
@@ -263,6 +263,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <label for="rName" style="margin-top:14px">暱稱（選填）</label>
    <input id="rName" maxlength="20" placeholder="例如：南港陳小美" autocomplete="off">
    <p class="mlab">蘑菇大小</p><div class="mchips" id="rSize"></div>
+   <p class="mlab">要券／免券（選填）</p><div class="mchips" id="rTicket"></div>
    <p class="mlab">蘑菇種類</p><div id="rType"></div>
    <p class="mlab">還剩多久（預設 30 分）</p><div class="mchips" id="rLeft"></div>
    <p class="mlab">目前已幾星（選填）</p><div class="mchips" id="rStars"></div>
@@ -307,7 +308,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
  </section>
 </main>
 
-<template id="raidTpl"><article class="rcard"><div class="rhead"><i class="rdot"></i><h3 class="rtitle"></h3><span class="wmega rstars" hidden></span><span class="rmine" hidden>你的揪團</span></div>
+<template id="raidTpl"><article class="rcard"><div class="rhead"><i class="rdot"></i><h3 class="rtitle"></h3><span class="wmega rticket" hidden></span><span class="wmega rstars" hidden></span><span class="rmine" hidden>你的揪團</span></div>
 <p class="rleft"></p><p class="rnote"></p><p class="rwho"></p>
 <div class="rbtns"><a class="rjoin" href="#">🌱 打開皮克敏加好友</a><span class="rself" hidden>這是你的揪團，其他玩家會在這裡看到「加好友」按鈕。</span><button class="rcopy" type="button">分享</button><button class="rdel" type="button" hidden>結束揪團</button></div></article></template>
 
@@ -326,5 +327,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=e24ebbbc4f"></script>
+<script type="module" src="app.js?v=7a27f029de"></script>
 </body></html>

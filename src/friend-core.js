@@ -7,7 +7,7 @@ export { $ };
 /* ---------- 蘑菇選項（依官方說明：4 種大小；顏色、元素、活動蘑菇） ---------- */
 export const SIZES = [["giant", "巨大"], ["large", "大"], ["normal", "一般"], ["small", "小"]];
 export const TYPE_GROUPS = [
-  ["活動", [["event", "當月活動", "#2fa36b"]]],
+  ["活動", [["event", "當月活動", "#2fa36b"], ["postcard", "美片", "#f59e0b"]]],
   ["顏色", [["red", "紅", "#e5322d"], ["yellow", "黃", "#f2c200"], ["blue", "藍", "#2f6fe0"], ["purple", "紫", "#7a3fc0"],
             ["white", "白", "#ffffff"], ["gray", "灰（岩石）", "#8a8f98"], ["pink", "粉紅（羽翅）", "#ff7fb6"], ["ice", "冰藍", "#7fd6f0"]]],
   ["元素", [["fire", "火", "#ff6a00"], ["water", "水", "#1e88e5"], ["crystal", "水晶", "#9fdcff"], ["electric", "電", "#ffd400"], ["poison", "毒", "#8e44ad"]]],
@@ -17,7 +17,7 @@ const SIZE_MAP = Object.fromEntries(SIZES);
 export function mushLabel(size, type) {
   const t = TYPE_MAP[type], s = SIZE_MAP[size];
   if (!t && !s) return "";
-  const tl = t ? (type === "event" ? "當月活動蘑菇" : t.label.replace(/（.*）/, "") + "色蘑菇") : "蘑菇";
+  const tl = t ? (type === "event" ? "當月活動蘑菇" : type === "postcard" ? "美片蘑菇" : t.label.replace(/（.*）/, "") + "色蘑菇") : "蘑菇";
   const tl2 = t && ["fire", "water", "crystal", "electric", "poison"].includes(type) ? t.label + "蘑菇" : tl;
   return (s ? s + "・" : "") + tl2;
 }

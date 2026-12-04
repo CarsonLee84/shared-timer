@@ -1,11 +1,12 @@
 // 加好友連結的落地頁（/f/）：顯示好友碼、揪打蘑菇資訊和「打開皮克敏」按鈕。
-import { $, findCode, cleanName, cleanNote, cleanRef, gameLink, pretty, copy, drawQR, inApp,
+import { $, findCode, findReferral, cleanName, cleanNote, cleanRef, gameLink, landingLink, pretty, copy, drawQR, inApp,
   validSize, validType, mushLabel, mushColor, hhmm } from "./friend-core.js";
 
 const params = new URLSearchParams(location.search);
 const vCode = findCode(params.get("c"));
 if (!vCode) {
-  location.replace(new URL("../#friend", location.href).href); // 沒有好友碼：導到主 App 的產生器
+  // 沒有好友碼：顯示「自己產生加好友連結」的表單
+  initMakePage();
 } else {
   const name = cleanName(params.get("n"));
   const ref = cleanRef(params.get("r"));
@@ -44,4 +45,44 @@ if (!vCode) {
     tick(); setInterval(tick, 1000);
   }
   document.title = (name ? name + "｜" : "") + title;
+}
+
+function initMakePage() {
+  $("#make").hidden = false;
+  document.title = "做一個加好友連結｜蘑菇達人";
+  const inp = $("#mInput"), nm = $("#mName"), err = $("#mErr");
+  const base = new URL("./", location.href).href;
+  try { const s = JSON.parse(localStorage.getItem("fc-make") || "null"); if (s) { inp.value = s.c || ""; nm.value = s.n || ""; } } catch (e) {}
+  let text = "", link = "";
+  function build() {
+    const code = findCode(inp.value), ref = findReferral(inp.value), name = cleanName(nm.value);
+    const raw = inp.value.trim();
+    if (!code) {
+      $("#mOut").hidden = true;
+      err.textContent = raw && raw.replace(/\D/g, "").length >= 6 ? "好友碼要是 12 位數字，請再檢查一次。" : "";
+      return;
+    }
+    err.textContent = "";
+    link = landingLink(base, { code, name, ref });
+    text = "🌱 手機點連結，直接打開皮克敏加" + (name ? " " + name + " " : "我") + "好友：\n" + link + "\n（好友碼 " + pretty(code) + "）";
+    $("#mShow").textContent = pretty(code);
+    $("#mLink").value = link;
+    $("#mText").value = text;
+    $("#mTry").href = link;
+    $("#mOut").hidden = false;
+    try { localStorage.setItem("fc-make", JSON.stringify({ c: code, n: name })); } catch (e) {}
+  }
+  inp.addEventListener("input", build); nm.addEventListener("input", build);
+  $("#mPaste").onclick = async () => {
+    try { inp.value = await navigator.clipboard.readText(); build(); }
+    catch (e) { err.textContent = "瀏覽器不讓讀剪貼簿，請長按輸入框手動貼上。"; }
+  };
+  $("#mCopy").onclick = (e) => copy(link, e.currentTarget);
+  $("#mCopyText").onclick = (e) => copy(text, e.currentTarget);
+  $("#mShare").onclick = async (e) => {
+    if (navigator.share) { try { await navigator.share({ text }); } catch (x) {} }
+    else copy(text, e.currentTarget);
+  };
+  $("#mLink").onfocus = (e) => e.target.select();
+  build();
 }

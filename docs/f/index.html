@@ -23,6 +23,7 @@ h1{font-size:24px;line-height:1.25;margin:8px 0 6px}
 .who{text-align:center;color:var(--mute);margin:0}
 a.big,button.big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border-radius:999px;border:0;background:var(--green);color:#fff;font:700 19px/1 inherit;text-decoration:none;cursor:pointer}
 button{font:600 15px/1 inherit;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--green2);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .row>*{flex:1 1 auto}
@@ -43,6 +44,30 @@ footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
 [hidden]{display:none!important}
 </style></head><body>
 <main>
+
+<section id="make" hidden>
+ <h1>做一個加好友連結</h1>
+ <p class="lead">貼上你的皮克敏好友碼，就會變成一個連結。朋友用手機點一下，就會打開皮克敏直接加你好友，不用再手動輸入 12 位數字。</p>
+ <div class="card">
+  <label for="mInput">好友碼（12 位數字）</label>
+  <textarea id="mInput" inputmode="numeric" autocomplete="off" placeholder="在皮克敏按「複製」好友碼後貼在這裡，例如 1234 5678 9012"></textarea>
+  <div class="row"><button id="mPaste" type="button">從剪貼簿貼上</button></div>
+  <label for="mName" style="margin-top:14px">暱稱（選填，會顯示在連結頁上）</label>
+  <input id="mName" maxlength="20" autocomplete="off" placeholder="例如：小明">
+  <p class="err" id="mErr"></p>
+ </div>
+ <div class="card" id="mOut" hidden>
+  <p class="who" style="text-align:left;margin:0 0 4px">你的好友碼</p>
+  <p class="show" id="mShow"></p>
+  <label for="mLink">你的加好友連結</label>
+  <input id="mLink" readonly>
+  <div class="row"><button id="mCopy" type="button" class="pri">複製連結</button><button id="mShare" type="button">分享…</button></div>
+  <label for="mText" style="margin-top:14px">或直接複製這段文字貼到 FB／LINE</label>
+  <textarea id="mText" readonly></textarea>
+  <div class="row"><button id="mCopyText" type="button">複製文字</button><a id="mTry" class="small" href="#" target="_blank" rel="noopener" style="align-self:center;text-align:center">預覽連結頁 →</a></div>
+ </div>
+ <p class="small" style="text-align:center">要揪人打蘑菇、讓大家在揪團列表看到？<a href="../#raid">到蘑菇達人發布揪團 →</a></p>
+</section>
 
 <section id="visit" hidden>
  <h1>點一下，加皮克敏好友</h1>
@@ -65,11 +90,11 @@ footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
   <p class="small" style="margin:0">在電腦上看？用手機掃這個 QR 碼</p>
   <div class="qr" id="vQR"></div>
  </div>
- <a class="big" href="../#raid" style="background:transparent;color:var(--green2);border:2px solid var(--green2)">我也要做自己的加好友連結</a>
+ <a class="big" href="./" style="background:transparent;color:var(--green2);border:2px solid var(--green2)">我也要做自己的加好友連結</a>
 </section>
 
 
 <footer>蘑菇達人・非官方玩家工具，與 Nintendo、Scopely 無關。<br>好友碼只存在連結本身，這個頁面不收集或儲存任何資料。</footer>
 </main>
-<script type="module" src="friend.js?v=d7c3593786"></script>
+<script type="module" src="friend.js?v=da9ea463f1"></script>
 </body></html>

@@ -12,6 +12,13 @@ export function initAnalytics() {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag("js", new Date());
+  // 全域設定：之後「所有」送出的事件（包含 GA 自動送的）都用去掉參數的網址和通用標題
+  window.gtag("set", {
+    page_location: location.origin + location.pathname,
+    page_referrer: document.referrer ? strip(document.referrer) : "",
+    page_title: "蘑菇達人",
+    send_page_view: false,
+  });
   // page_location／page_referrer 設在 config，連 GA 自動事件（session_start 等）也只會帶去掉參數的網址
   window.gtag("config", GA_ID, {
     send_page_view: false,

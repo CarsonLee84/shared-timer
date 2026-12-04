@@ -208,7 +208,7 @@ function tick(force) {
   if (force || order !== lastOrder) { lastOrder = order; const g = $("#grid"); for (const [, t] of list) g.appendChild(t.el); }
   $("#loading").hidden = true; $("#empty").hidden = T.size > 0; $("#clr").hidden = !anyDone;
   setTxt($("#count"), T.size ? run + " 個倒數中・共 " + T.size + " 個" : "");
-  document.title = ringing ? "時間到・" + ringing : run ? run + " 個倒數中・共享倒數計時" : "共享倒數計時";
+  document.title = ringing ? "時間到・" + ringing : run ? run + " 個倒數中・蘑菇達人" : "蘑菇達人";
 }
 
 /* ---------- group (計時群組代碼) ---------- */
@@ -245,7 +245,7 @@ $("#gGo").onclick = () => {
 };
 $("#gInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#gGo").click(); } });
 $("#gNew").onclick = () => { setGroup(newCode()); note("已建立新群組，按「複製邀請連結」傳給要一起計時的人。"); };
-$("#gInvite").onclick = (e) => copyText("一起用蘑菇計時器！點連結加入群組（代碼 " + group + "）：\n" + inviteLink(), e.currentTarget);
+$("#gInvite").onclick = (e) => copyText("一起用「蘑菇達人」計時！點連結加入群組（代碼 " + group + "）：\n" + inviteLink(), e.currentTarget);
 $("#gCopyCode").onclick = (e) => copyText(group, e.currentTarget);
 let gLeaveArm = 0;
 $("#gLeave").onclick = () => {
@@ -374,7 +374,7 @@ function apply(start) {
 f.addEventListener("submit", (e) => { e.preventDefault(); apply(true); });
 
 /* ---------- tabs ---------- */
-const TABS = { timers: { pane: "#tab-timers", title: "共享倒數計時" }, board: { pane: "#tab-board", title: "揪團列表" }, raid: { pane: "#tab-raid", title: "我要揪團" } };
+const TABS = { timers: { pane: "#tab-timers", title: "蘑菇計時器" }, board: { pane: "#tab-board", title: "揪團列表" }, raid: { pane: "#tab-raid", title: "我要揪團" } };
 let curTab = "";
 function showTab(name) {
   if (name === "friend") name = "raid"; // 舊連結
@@ -387,7 +387,7 @@ function showTab(name) {
     b.setAttribute("aria-selected", String(k === name)); b.classList.toggle("on", k === name);
   }
   $(".tools").hidden = name !== "timers";
-  $(".top h1").textContent = TABS[name].title;
+  $("#tabTitle").textContent = "・" + TABS[name].title;
   ls.set("cd-tab", name);
   window.scrollTo(0, 0);
 }

@@ -1,6 +1,6 @@
 {
-  "name": "共享倒數計時",
-  "short_name": "倒數計時",
+  "name": "蘑菇達人",
+  "short_name": "蘑菇達人",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

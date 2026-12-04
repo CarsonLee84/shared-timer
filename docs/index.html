@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>共享倒數計時</title>
+<title>蘑菇達人</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="倒數計時">
+<meta name="apple-mobile-web-app-title" content="蘑菇達人">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121416" media="(prefers-color-scheme: dark)">
@@ -29,6 +29,7 @@ button.on,button.warn{border-color:var(--red);color:var(--red-ink);font-weight:7
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:12px;border-bottom:1px solid var(--line)}
 .top h1{font-size:19px}
+.top h1 .sub{font-weight:500;color:var(--mute);font-size:16px}
 .top h1::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-inline-end:10px;vertical-align:1px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 
@@ -152,7 +153,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 
 </style></head><body>
 
-<header class="top band"><h1>共享倒數計時</h1>
+<header class="top band"><h1>蘑菇達人<span id="tabTitle" class="sub">・蘑菇計時器</span></h1>
  <div class="tools"><button id="push" type="button" aria-pressed="false">鎖屏通知：…</button><button id="snd" type="button" aria-pressed="false">提示音：關</button><button id="fs" type="button">全螢幕</button></div></header>
 
 <main id="tab-timers">
@@ -245,7 +246,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
     <div class="frow"><button class="pri" id="rCopyPost" type="button">複製貼文</button><button id="rShare" type="button">分享…</button></div>
    </div>
   </div>
-  <p class="fnote" style="text-align:center">非官方玩家工具，與 Nintendo、Scopely 無關。揪團只會保存到結束後 1 小時，之後自動刪除。</p>
+  <p class="fnote" style="text-align:center">蘑菇達人是非官方玩家工具，與 Nintendo、Scopely 無關。揪團只會保存到結束後 1 小時，之後自動刪除。</p>
  </section>
 </main>
 
@@ -263,5 +264,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=85d9556230"></script>
+<script type="module" src="app.js?v=3dd263fa0b"></script>
 </body></html>

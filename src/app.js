@@ -3,6 +3,7 @@ import { getAuth, signInAnonymously, onAuthStateChanged } from "firebase/auth";
 import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, query, limit } from "firebase/firestore";
 import { getMessaging, getToken, deleteToken, isSupported } from "firebase/messaging";
 import { firebaseConfig, vapidPublicKey } from "./firebase-config.js";
+import { initMaker } from "./friend-core.js";
 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
@@ -315,5 +316,29 @@ function apply(start) {
 }
 f.addEventListener("submit", (e) => { e.preventDefault(); apply(true); });
 $("#save").onclick = () => apply(false);
+
+/* ---------- tabs ---------- */
+const TABS = { timers: { pane: "#tab-timers", title: "共享倒數計時" }, friend: { pane: "#tab-friend", title: "加好友連結" } };
+let curTab = "";
+function showTab(name) {
+  if (!TABS[name]) name = "timers";
+  if (name === curTab) return;
+  curTab = name;
+  for (const [k, v] of Object.entries(TABS)) {
+    $(v.pane).hidden = k !== name;
+    const b = $("#tabbtn-" + k);
+    b.setAttribute("aria-selected", String(k === name)); b.classList.toggle("on", k === name);
+  }
+  $(".tools").hidden = name !== "timers";
+  $(".top h1").textContent = TABS[name].title;
+  ls.set("cd-tab", name);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".tabbar [data-tab]").forEach((b) => (b.onclick = () => {
+  history.replaceState(null, "", "#" + b.dataset.tab); showTab(b.dataset.tab);
+}));
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1) || ls.get("cd-tab") || "timers");
+initMaker(new URL("f/", location.href.split("#")[0].split("?")[0]).href);
 
 setInterval(() => tick(false), 250);

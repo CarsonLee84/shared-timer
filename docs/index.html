@@ -88,12 +88,31 @@ legend{font-size:14px;font-weight:500;color:var(--mute);margin-bottom:6px;paddin
 .err{color:var(--red-ink);font-size:14px;margin:0}.err:empty{display:none}
 .fine{font-size:13px;color:var(--mute);margin:0}
 .row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* tabs */
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:1fr 1fr;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px max(10px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-right))}
+.tabbar button{border:0;background:transparent;border-radius:14px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--mute);font-weight:600}
+.tabbar button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--red-ink);background:color-mix(in srgb,var(--red) 9%,transparent)}
+/* friend tab */
+.fwrap{max-width:600px;margin:0 auto}
+.fwrap .lead{color:var(--mute);font-size:15px;margin:0 0 16px}
+.fcard{border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;background:var(--bg)}
+.fcard label{margin-bottom:6px}
+.fcard textarea{width:100%;min-height:84px;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.fshow{font:800 26px/1.2 "Red Hat Display",system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:0 0 12px}
+.fbig{width:100%;min-height:52px;font-size:17px}
+.frow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.frow>*{flex:1 1 auto}
+.qr{width:180px;margin:8px auto 0;background:#fff;border-radius:12px;padding:8px}.qr svg{display:block;width:100%;height:auto}
+a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;border:2px solid var(--red);color:var(--red-ink);font-weight:700;text-decoration:none;font-size:15px}
+.fnote{font-size:13px;color:var(--mute);margin:10px 0 0}
 </style></head><body>
 
 <header class="top band"><h1>共享倒數計時</h1>
  <div class="tools"><button id="push" type="button" aria-pressed="false">鎖屏通知：…</button><button id="snd" type="button" aria-pressed="false">提示音：關</button><button id="fs" type="button">全螢幕</button></div></header>
 
-<main>
+<main id="tab-timers">
  <section class="timers band" aria-label="計時器">
   <div class="listHead"><h2>計時器<span class="count" id="count"></span></h2><button id="clr" type="button" hidden>清除已結束</button></div>
   <p id="note" class="note" aria-live="polite"></p>
@@ -126,6 +145,43 @@ legend{font-size:14px;font-weight:500;color:var(--mute);margin-bottom:6px;paddin
   </form>
  </section>
 </main>
+
+<main id="tab-friend" hidden>
+ <section class="band fwrap" aria-label="加好友連結">
+  <p class="lead">把皮克敏的好友碼貼進來，產生一個連結。別人在手機上點一下，就會打開遊戲加你好友，不用再手動輸入數字。</p>
+  <div class="fcard">
+   <label for="mInput">1. 貼上你的好友碼</label>
+   <textarea id="mInput" placeholder="在遊戲「好友代碼」頁按複製，貼到這裡（例如 0998 6499 8095）" autocomplete="off"></textarea>
+   <div class="frow"><button id="mPaste" type="button">從剪貼簿貼上</button></div>
+   <label for="mName" style="margin-top:14px">2. 暱稱（選填，會顯示在連結頁面上）</label>
+   <input id="mName" maxlength="20" placeholder="例如：Carson" autocomplete="off">
+   <p class="err" id="mErr"></p>
+  </div>
+  <div id="mOut" hidden>
+   <div class="fcard">
+    <p class="fnote" style="margin:0 0 4px">你的好友碼</p>
+    <p class="fshow" id="mCodeShow"></p>
+    <label for="mPost">3. 複製這段貼到 FB</label>
+    <textarea id="mPost" readonly style="min-height:110px"></textarea>
+    <div class="frow"><button class="pri fbig" id="mCopyPost" type="button">複製貼文</button></div>
+    <div class="frow"><button id="mShare" type="button">分享…</button><button id="mCopyLink" type="button">只複製連結</button></div>
+    <input id="mLink" readonly aria-label="加好友連結" style="margin-top:10px;font-size:13px">
+   </div>
+   <div class="fcard" style="text-align:center">
+    <p class="fnote" style="margin:0">QR 碼（可以截圖貼到貼文或聊天）</p>
+    <div class="qr" id="mQR"></div>
+    <div class="frow"><a class="btnlink" id="mTest" href="#">用這個連結打開皮克敏（測試）</a></div>
+    <p class="fnote">在自己手機上測試會打開遊戲，但不能加自己為好友。</p>
+   </div>
+  </div>
+  <p class="fnote" style="text-align:center">非官方玩家工具，與 Nintendo、Scopely 無關。好友碼只存在連結本身，不會被收集。</p>
+ </section>
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="切換頁面">
+ <button type="button" role="tab" id="tabbtn-timers" data-tab="timers" aria-controls="tab-timers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>計時器</button>
+ <button type="button" role="tab" id="tabbtn-friend" data-tab="friend" aria-controls="tab-friend"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M18 8v6M15 11h6"/></svg>加好友</button>
+</nav>
 
 <template id="cardTpl"><div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="face" cx="100" cy="100" r="78"/><circle class="track" cx="100" cy="100" r="88"/><circle class="carc" cx="100" cy="100" r="88" pathLength="1000"/></svg></div>
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>

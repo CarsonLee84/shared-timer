@@ -127,7 +127,9 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 .rnote{margin:4px 0 0}.rwho{margin:4px 0 0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .rbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .rjoin{flex:1 1 140px;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;background:#1f7a4d;color:#fff;font-weight:700;text-decoration:none}
-.rjoin[hidden]{display:none}
+.rjoin[hidden],.rself[hidden]{display:none}
+.rself{flex:1 1 100%;font-size:13px;color:var(--mute)}
+.rcard.tap{cursor:pointer}.rcard.tap:active{transform:scale(.99)}
 
 .rok{margin:16px 0 0;font-weight:700;color:#1f7a4d;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rgo{min-height:36px;font-size:13px}
 
@@ -211,7 +213,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <div class="frow2"><span>大小</span><div class="mchips" id="fSize"></div></div>
    <div class="frow2"><span>種類</span><div class="mchips" id="fCat"></div></div>
   </div>
-  <p class="fnote" style="margin:0 0 12px">按「加好友」會打開皮克敏加主揪好友，加完等主揪在遊戲裡邀請你進蘑菇。</p>
+  <p class="fnote" style="margin:0 0 12px">點任一張揪團卡片，就會打開皮克敏加主揪好友；加完等主揪在遊戲裡邀請你進蘑菇。</p>
   <p id="rMsg" class="note" aria-live="polite"></p>
   <div id="rList" class="rlist"></div>
   <p id="rEmpty" class="empty" hidden>現在沒有人在揪團，到「我要揪團」發起第一團吧。</p>
@@ -249,7 +251,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 
 <template id="raidTpl"><article class="rcard"><div class="rhead"><i class="rdot"></i><h3 class="rtitle"></h3><span class="rmine" hidden>你的揪團</span></div>
 <p class="rleft"></p><p class="rnote"></p><p class="rwho"></p>
-<div class="rbtns"><a class="rjoin" href="#">🌱 加好友</a><button class="rcopy" type="button">複製好友碼</button><button class="rdel" type="button" hidden>結束揪團</button></div></article></template>
+<div class="rbtns"><a class="rjoin" href="#">🌱 打開皮克敏加好友</a><span class="rself" hidden>這是你的揪團，其他玩家會在這裡看到「加好友」按鈕。</span><button class="rcopy" type="button">複製好友碼</button><button class="rdel" type="button" hidden>結束揪團</button></div></article></template>
 
 <nav class="tabbar" role="tablist" aria-label="切換頁面">
  <button type="button" role="tab" id="tabbtn-timers" data-tab="timers" aria-controls="tab-timers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>計時器</button>
@@ -261,5 +263,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=ddda10031f"></script>
+<script type="module" src="app.js?v=85d9556230"></script>
 </body></html>

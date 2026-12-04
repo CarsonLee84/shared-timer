@@ -129,6 +129,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 .rjoin{flex:1 1 140px;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;background:#1f7a4d;color:#fff;font-weight:700;text-decoration:none}
 .rjoin[hidden]{display:none}
 
+.rok{margin:16px 0 0;font-weight:700;color:#1f7a4d;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rgo{min-height:36px;font-size:13px}
 .live{font-size:12px;color:#1f7a4d;font-weight:600}
 .filters{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:14px;display:grid;gap:8px}
 .frow2{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:8px;align-items:start}
@@ -197,7 +198,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 
 <main id="tab-raid" hidden>
  <section class="band fwrap" aria-label="我要揪團">
-    <p class="fnote" style="margin:0 0 14px">可以「發布到揪團板」讓打開這個網頁的人都看到（時間到自動下架；每支手機同時一則，再發會取代舊的），也可以「產生 FB 貼文」複製到 FB，別人點連結就能加你好友。</p>
+    <p class="fnote" style="margin:0 0 14px">按「發布揪團」後，揪團會出現在「揪團列表」讓大家看到（時間到自動下架；每支手機同時一則，再發會取代舊的），同時幫你產生一段 FB 貼文，想貼到 FB 的話複製就好。</p>
   <div class="fcard" id="rForm">
    <label for="rInput">好友碼</label>
    <textarea id="rInput" placeholder="在遊戲「好友代碼」頁按複製，貼到這裡（例如 0998 6499 8095）" autocomplete="off" style="min-height:64px"></textarea>
@@ -210,9 +211,10 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <label for="rNote" class="mlab" style="display:block">備註（選填）</label>
    <input id="rNote" maxlength="40" placeholder="例如：缺 3 人、101 夜景美片" autocomplete="off">
    <p class="err" id="rErr"></p>
-   <div class="frow"><button class="pri fbig" id="rSubmit" type="button">發布到揪團板</button><button class="fbig" id="rFb" type="button">產生 FB 貼文</button></div>
+   <div class="frow"><button class="pri fbig" id="rSubmit" type="button">發布揪團</button></div>
    <div id="rFbOut" hidden>
-    <label for="rPost" style="margin-top:14px">複製這段貼到 FB</label>
+    <p class="rok">✅ 已發布到揪團列表！<button type="button" id="rGoBoard" class="rgo">查看揪團列表 →</button></p>
+    <label for="rPost" style="margin-top:10px">也想貼到 FB？複製這段：</label>
     <textarea id="rPost" readonly style="min-height:140px"></textarea>
     <div class="frow"><button class="pri" id="rCopyPost" type="button">複製貼文</button><button id="rShare" type="button">分享…</button></div>
    </div>
@@ -235,5 +237,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=52cc88648f"></script>
+<script type="module" src="app.js?v=7dcc19ee0d"></script>
 </body></html>

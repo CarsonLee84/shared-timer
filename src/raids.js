@@ -69,7 +69,7 @@ export function initRaids(db, auth, note, onPublished) {
     if (b.dataset.g === "size") st.size = st.size === b.dataset.v ? "" : b.dataset.v;
     if (b.dataset.g === "type") st.type = st.type === b.dataset.v ? "" : b.dataset.v;
     if (b.dataset.g === "mins") st.mins = +b.dataset.v;
-    syncChips(); saveForm();
+    syncChips(); saveForm(); $("#rFbOut").hidden = true;
   });
   function saveForm() {
     try { localStorage.setItem("raid-form", JSON.stringify({ c: inp.value.trim().slice(0, 400), n: cleanName(nm.value), size: st.size, type: st.type, mins: st.mins })); } catch (e) {}
@@ -79,7 +79,8 @@ export function initRaids(db, auth, note, onPublished) {
     $("#rCodeShow").textContent = c ? "✓ " + pretty(c) : "";
     return c;
   }
-  inp.addEventListener("input", () => { showCode(); saveForm(); }); nm.addEventListener("input", saveForm);
+  const stale = () => { $("#rFbOut").hidden = true; };
+  inp.addEventListener("input", () => { showCode(); saveForm(); stale(); }); nm.addEventListener("input", () => { saveForm(); stale(); }); nt.addEventListener("input", stale);
   $("#rPaste").onclick = async () => {
     try { const t = await navigator.clipboard.readText(); if (t) { inp.value = t; showCode(); saveForm(); } }
     catch (e) { inp.focus(); $("#rErr").textContent = "瀏覽器不允許直接讀取剪貼簿，請長按輸入框貼上。"; }
@@ -104,7 +105,7 @@ export function initRaids(db, auth, note, onPublished) {
     $("#rFbOut").hidden = false;
     return true;
   }
-  $("#rFb").onclick = () => { if (fbPost()) $("#rFbOut").scrollIntoView({ behavior: "smooth", block: "center" }); };
+  $("#rGoBoard").onclick = () => { if (onPublished) onPublished(); };
   // 複製前重新產生，讓「還剩幾分鐘」以按下複製的時間計算
   $("#rCopyPost").onclick = (e) => { if (fbPost()) copy($("#rPost").value, e.currentTarget); };
   $("#rShare").onclick = async () => {
@@ -122,14 +123,15 @@ export function initRaids(db, auth, note, onPublished) {
     const btn = $("#rSubmit"); btn.disabled = true; btn.textContent = "發布中…";
     try {
       await setDoc(doc(raids, auth.currentUser.uid), data);
-      nt.value = ""; saveForm();
-      note("揪團已發布！大家在列表上就看得到，記得回遊戲邀請加你好友的人。");
-      setTimeout(() => note(""), 8000);
-      if (onPublished) onPublished();
+      saveForm();
+      note("你的揪團已上架，記得回遊戲邀請加你好友的人。");
+      setTimeout(() => note(""), 10000);
+      fbPost(); // 同時產生 FB 貼文
+      $("#rFbOut").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (e) {
       console.error(e);
       err.textContent = e && e.code === "permission-denied" ? "發布失敗：內容不符合規則，請檢查好友碼和備註長度。" : "發布失敗，請檢查網路後再試一次。";
-    } finally { btn.disabled = false; btn.textContent = "發布到揪團板"; }
+    } finally { btn.disabled = false; btn.textContent = "發布揪團"; }
   };
   syncChips(); showCode();
 

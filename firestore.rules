@@ -46,6 +46,26 @@ service cloud.firestore {
         && d.expireAt is timestamp;
     }
 
+    // Warriors board: players who want to join a raid. One entry per signed-in user (doc id = uid).
+    match /warriors/{uid} {
+      allow read: if signedIn();
+      allow delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && validWarrior(request.resource.data);
+    }
+
+    function validWarrior(d) {
+      return d.keys().hasOnly(['code', 'name', 'power', 'mega', 'endAt', 'createdAt', 'expireAt'])
+        && d.code is string && d.code.matches('^[0-9]{12}$')
+        && d.name is string && d.name.size() <= 20
+        && d.power is int && d.power >= 1 && d.power <= 99999
+        && d.mega is bool
+        && d.endAt is int
+        && d.endAt > request.time.toMillis() - 120000
+        && d.endAt < request.time.toMillis() + 35 * 60000
+        && d.createdAt is int
+        && d.expireAt is timestamp;
+    }
+
     // Push tokens: each device writes only its own entry; nobody can list them from the app.
     match /devices/{token} {
       allow read: if false;

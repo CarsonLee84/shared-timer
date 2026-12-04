@@ -23,7 +23,7 @@ if (!vCode) {
   $("#vName").textContent = name ? name + " 的好友碼" : "好友碼";
   $("#vCode").textContent = pretty(vCode);
   $("#vOpen").href = gameLink(vCode, ref);
-  $("#vOpen").addEventListener("click", () => track("landing_add_friend", { method: "onelink", inapp: !!inApp, raid: !!(params.get("s") || params.get("m") || params.get("e")) }));
+  $("#vOpen").addEventListener("click", () => track("landing_add_friend", { method: "onelink", inapp: !!inApp, raid: !!(params.get("s") || params.get("m") || params.get("e")), warrior: params.get("w") === "1" }));
   $("#vCopy").onclick = (e) => { copy(vCode, e.currentTarget); track("landing_copy_code"); };
   // FB／LINE 內建瀏覽器：官方 onelink 會被導去 App Store；iPhone 用 x-safari- 跳到 Safari（已實測可用），Android 用 intent 跳 Chrome
   const ua = navigator.userAgent;
@@ -42,7 +42,31 @@ if (!vCode) {
   }
   drawQR($("#vQR"), location.href);
   let title = "點一下加皮克敏好友";
-  if (size || type || end || note) {
+  const isWarrior = params.get("w") === "1";
+  const pw = parseInt(params.get("p") || "", 10), power = isFinite(pw) && pw > 0 && pw <= 99999 ? pw : 0;
+  const mega = params.get("b") === "1";
+  if (isWarrior) {
+    // 報名打蘑菇的人：主揪點進來看到戰力、大聲公、在線時間，加好友後邀請他
+    $("#vMush").hidden = false;
+    $("#vMush").style.borderColor = "#f2a93b";
+    $("#vDot").style.background = "#f2a93b";
+    $("#vMushLabel").textContent = "⚔️ 想打蘑菇" + (power ? "・戰力 " + power.toLocaleString("en-US") : "") + (mega ? "・📣 有大聲公" : "");
+    $("#vNote").textContent = "主揪加好友後，在遊戲裡邀請" + (name ? " " + name + " " : "他") + "進蘑菇吧！";
+    $("#vOpen").textContent = "🌱 加好友，邀他打蘑菇";
+    title = "報名打蘑菇";
+    const tick = () => {
+      if (!end) { $("#vLeft").textContent = ""; return; }
+      const left = end - Date.now();
+      if (left > 0) {
+        const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+        $("#vLeft").textContent = "⏰ 在線還剩約 " + m + " 分 " + String(s).padStart(2, "0") + " 秒（到 " + hhmm(end) + "）";
+      } else {
+        $("#vLeft").textContent = "可能已經下線了（" + hhmm(end) + "），還是可以加好友。";
+        $("#vLeft").classList.add("over");
+      }
+    };
+    tick(); setInterval(tick, 1000);
+  } else if (size || type || end || note) {
     const label = mushLabel(size, type) || "蘑菇";
     $("#vMush").hidden = false;
     $("#vMush").style.borderColor = mushColor(type);
@@ -66,7 +90,7 @@ if (!vCode) {
   }
   // 標題不放暱稱：網頁標題會被瀏覽器記錄、也會進到使用統計
   document.title = title + "｜蘑菇達人";
-  pageView(size || type || end || note ? "加好友落地頁（揪團）" : "加好友落地頁");
+  pageView(isWarrior ? "加好友落地頁（報名）" : size || type || end || note ? "加好友落地頁（揪團）" : "加好友落地頁");
 }
 
 function initMakePage() {

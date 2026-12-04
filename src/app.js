@@ -5,6 +5,7 @@ import { getMessaging, getToken, deleteToken, isSupported } from "firebase/messa
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { firebaseConfig, vapidPublicKey, appCheckSiteKey } from "./firebase-config.js";
 import { initRaids } from "./raids.js";
+import { initWarriors } from "./warriors.js";
 import { initAnalytics, pageView, track } from "./analytics.js";
 initAnalytics();
 
@@ -349,6 +350,7 @@ onAuthStateChanged(auth, (user) => {
   subscribeTimers();
   initPush();
   raidsUI.subscribe();
+  warriorsUI.subscribe();
 });
 signInAnonymously(auth).catch((e) => { console.error(e); note("登入失敗，請重新整理頁面。"); });
 
@@ -406,10 +408,26 @@ function apply(start) {
 f.addEventListener("submit", (e) => { e.preventDefault(); apply(true); });
 
 /* ---------- tabs ---------- */
-const TABS = { timers: { pane: "#tab-timers", title: "蘑菇計時器" }, board: { pane: "#tab-board", title: "揪團列表" }, raid: { pane: "#tab-raid", title: "我要揪團" } };
+const TABS = { timers: { pane: "#tab-timers", title: "蘑菇計時器" }, board: { pane: "#tab-board", title: "揪團列表" }, raid: { pane: "#tab-raid", title: "我要揪團" }, join: { pane: "#tab-join", title: "我要報名" } };
+// 揪團列表裡的兩種清單：蘑菇列表（揪團）／戰士列表（報名的人）
+let boardMode = ls.get("board-mode") === "warriors" ? "warriors" : "raids";
+function syncBoardListeners() {
+  if (raidsUI) raidsUI.setActive(curTab === "board" && boardMode === "raids");
+  if (warriorsUI) warriorsUI.setActive(curTab === "board" && boardMode === "warriors");
+}
+function setBoardMode(m) {
+  boardMode = m === "warriors" ? "warriors" : "raids";
+  ls.set("board-mode", boardMode);
+  $("#boardRaids").hidden = boardMode !== "raids";
+  $("#boardWarriors").hidden = boardMode !== "warriors";
+  document.querySelectorAll(".bseg [data-bm]").forEach((b) => { const on = b.dataset.bm === boardMode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  syncBoardListeners();
+}
+document.querySelectorAll(".bseg [data-bm]").forEach((b) => (b.onclick = () => { setBoardMode(b.dataset.bm); pageView("蘑菇達人・" + (boardMode === "warriors" ? "戰士列表" : "蘑菇列表"), "board-" + boardMode); }));
 let curTab = "";
 function showTab(name) {
   if (name === "friend") name = "raid"; // 舊連結
+  if (name === "warriors") { setBoardMode("warriors"); name = "board"; }
   if (!TABS[name]) name = "timers";
   if (name === curTab) return;
   curTab = name;
@@ -420,7 +438,7 @@ function showTab(name) {
   }
   $(".tools").hidden = name !== "timers";
   $("#tabTitle").textContent = "・" + TABS[name].title;
-  if (raidsUI) raidsUI.setActive(name === "board");
+  syncBoardListeners();
   pageView("蘑菇達人・" + TABS[name].title, name);
   ls.set("cd-tab", name);
   window.scrollTo(0, 0);
@@ -437,9 +455,10 @@ window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
     note("已加入群組 " + g + "。"); track("group_join", { method: "invite" });
   } else setGroup(normCode(ls.get("cd-group")));
 }
-let raidsUI = null;
+let raidsUI = null, warriorsUI = null;
 showTab(location.hash.slice(1) || (new URLSearchParams(location.search).get("g") ? "timers" : ls.get("cd-tab")) || "timers");
-raidsUI = initRaids(db, auth, (t) => { $("#rMsg").textContent = t; }, () => { history.replaceState(null, "", "#board"); showTab("board"); });
-raidsUI.setActive(curTab === "board");
+raidsUI = initRaids(db, auth, (t) => { $("#rMsg").textContent = t; }, () => { setBoardMode("raids"); history.replaceState(null, "", "#board"); showTab("board"); });
+warriorsUI = initWarriors(db, auth, (t) => { $("#rMsg").textContent = t; }, () => { setBoardMode("warriors"); history.replaceState(null, "", "#board"); showTab("board"); });
+setBoardMode(boardMode);
 
 setInterval(() => tick(false), 250);

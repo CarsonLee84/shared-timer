@@ -127,6 +127,10 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 .mchip i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-block}
 
 .rlist{display:grid;gap:12px}
+.bseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid var(--line);border-radius:999px;margin:0 0 14px;background:var(--field)}
+.bseg button{min-height:42px;border:0;background:transparent;font-weight:700;color:var(--mute)}
+.bseg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.wmega{font-size:12px;font-weight:700;color:#8a4b00;background:#ffe9b8;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .rcard{border:2px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--bg)}
 .rhead{display:flex;align-items:center;gap:10px}
 .rdot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
@@ -155,7 +159,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 .frow2{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:8px;align-items:start}
 .frow2>span{font-size:13px;color:var(--mute);padding-top:9px}
 .filters .mchip{min-height:36px;font-size:13px;padding:0 11px}
-.tabbar{grid-template-columns:repeat(3,1fr)!important}
+.tabbar{grid-template-columns:repeat(4,1fr)!important}
 
 
 .mchip.on{border-color:var(--red);color:var(--red-ink);font-weight:700;background:color-mix(in srgb,var(--red) 8%,transparent)}
@@ -219,6 +223,9 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 
 <main id="tab-board" hidden>
  <section class="band fwrap" aria-label="揪團列表">
+  <div class="bseg" role="group" aria-label="切換列表"><button type="button" data-bm="raids">🍄 蘑菇列表</button><button type="button" data-bm="warriors">⚔️ 戰士列表</button></div>
+  <p id="rMsg" class="note" aria-live="polite"></p>
+  <div id="boardRaids">
   <div class="listHead"><h2>揪團中<span class="count" id="rCount"></span></h2><span class="live">● 即時更新</span></div>
   <div class="filters" id="rFilters">
    <div class="frow2"><span>排序</span><div class="mchips" id="fSort"></div></div>
@@ -226,11 +233,23 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <div class="frow2"><span>種類</span><div class="mchips" id="fCat"></div></div>
   </div>
   <p class="fnote" style="margin:0 0 12px">點任一張揪團卡片，就會打開皮克敏加主揪好友；加完等主揪在遊戲裡邀請你進蘑菇。</p>
-  <p id="rMsg" class="note" aria-live="polite"></p>
   <div id="rList" class="rlist"></div>
   <p id="rEmpty" class="empty" hidden>現在沒有人在揪團，到「我要揪團」發起第一團吧。</p>
   <p id="rNoMatch" class="empty" hidden>沒有符合篩選條件的揪團，換個條件看看。</p>
   <p id="rLoading" class="empty">連線中…</p>
+  </div>
+  <div id="boardWarriors" hidden>
+  <div class="listHead"><h2>想打蘑菇的戰士<span class="count" id="wCount"></span></h2><span class="live">● 即時更新</span></div>
+  <div class="filters" id="wFilters">
+   <div class="frow2"><span>排序</span><div class="mchips" id="wfSort"></div></div>
+   <div class="frow2"><span>篩選</span><div class="mchips" id="wfMega"></div></div>
+  </div>
+  <p class="fnote" style="margin:0 0 12px">主揪點任一張戰士卡片，就會打開皮克敏加他好友；加完在遊戲裡邀請他進你的蘑菇。</p>
+  <div id="wList" class="rlist"></div>
+  <p id="wEmpty" class="empty" hidden>現在沒有人報名，到「我要報名」當第一位戰士吧。</p>
+  <p id="wNoMatch" class="empty" hidden>沒有符合篩選條件的戰士，換個條件看看。</p>
+  <p id="wLoading" class="empty">連線中…</p>
+  </div>
  </section>
 </main>
 
@@ -261,19 +280,50 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
  </section>
 </main>
 
+<main id="tab-join" hidden>
+ <section class="band fwrap" aria-label="我要報名">
+  <p class="fnote" style="margin:0 0 14px">想打蘑菇但沒有團？報名後會出現在「揪團列表 → 戰士列表」，主揪看到就能一鍵加你好友、邀你進蘑菇（在線時間到自動下架；每支手機同時一則，再報名會取代舊的）。也會幫你產生一段 FB 貼文。</p>
+  <div class="fcard" id="wForm">
+   <label for="wInput">好友碼</label>
+   <textarea id="wInput" placeholder="在遊戲「好友代碼」頁按複製，貼到這裡" autocomplete="off" style="min-height:64px"></textarea>
+   <div class="frow" style="align-items:center"><button id="wPaste" type="button">從剪貼簿貼上</button><span id="wCodeShow" class="fshow" style="font-size:18px;margin:0;flex:0 1 auto"></span></div>
+   <label for="wName" style="margin-top:14px">暱稱（選填）</label>
+   <input id="wName" maxlength="20" placeholder="例如：南港陳小美" autocomplete="off">
+   <label for="wPower" class="mlab" style="display:block">目前戰力</label>
+   <input id="wPower" inputmode="numeric" maxlength="6" placeholder="例如：3700" autocomplete="off">
+   <p class="mlab">有沒有大聲公</p><div class="mchips" id="wMega"></div>
+   <p class="mlab">在線打蘑菇多久（預設 15 分）</p><div class="mchips" id="wLeft"></div>
+   <p class="err" id="wErr"></p>
+   <div class="frow"><button class="pri fbig" id="wSubmit" type="button">報名打蘑菇</button></div>
+   <div id="wFbOut" hidden>
+    <p class="rok">✅ 已報名！主揪會在戰士列表看到你。<button type="button" id="wGoBoard" class="rgo">查看戰士列表 →</button></p>
+    <label for="wPost" style="margin-top:10px">也想貼到 FB？複製這段：</label>
+    <textarea id="wPost" readonly style="min-height:140px"></textarea>
+    <div class="frow"><button class="pri" id="wCopyPost" type="button">複製貼文</button><button id="wShare" type="button">分享…</button></div>
+   </div>
+  </div>
+  <p class="fnote" style="text-align:center"><a href="help/">使用教學</a>・蘑菇達人是非官方玩家工具，與 Nintendo、Scopely 無關。報名只會保存到下線後 1 小時，之後自動刪除。</p>
+ </section>
+</main>
+
 <template id="raidTpl"><article class="rcard"><div class="rhead"><i class="rdot"></i><h3 class="rtitle"></h3><span class="rmine" hidden>你的揪團</span></div>
 <p class="rleft"></p><p class="rnote"></p><p class="rwho"></p>
 <div class="rbtns"><a class="rjoin" href="#">🌱 打開皮克敏加好友</a><span class="rself" hidden>這是你的揪團，其他玩家會在這裡看到「加好友」按鈕。</span><button class="rcopy" type="button">複製好友碼</button><button class="rdel" type="button" hidden>結束揪團</button></div></article></template>
+
+<template id="warriorTpl"><article class="rcard wcard"><div class="rhead"><h3 class="rtitle"></h3><span class="wmega" hidden>📣 大聲公</span><span class="rmine" hidden>你的報名</span></div>
+<p class="rleft"></p><p class="rwho"></p>
+<div class="rbtns"><a class="rjoin" href="#">🌱 加好友，邀他打蘑菇</a><span class="rself" hidden>這是你的報名，主揪會在這裡看到「加好友」按鈕。</span><button class="rcopy" type="button">複製好友碼</button><button class="rdel" type="button" hidden>取消報名</button></div></article></template>
 
 <nav class="tabbar" role="tablist" aria-label="切換頁面">
  <button type="button" role="tab" id="tabbtn-timers" data-tab="timers" aria-controls="tab-timers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>計時器</button>
  <button type="button" role="tab" id="tabbtn-board" data-tab="board" aria-controls="tab-board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>揪團列表</button>
  <button type="button" role="tab" id="tabbtn-raid" data-tab="raid" aria-controls="tab-raid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 7 0 0 1 18 0z"/><path d="M9 12v6a3 3 0 0 0 6 0v-6"/><circle cx="8" cy="8.5" r="1"/><circle cx="14.5" cy="7" r="1"/></svg>我要揪團</button>
+ <button type="button" role="tab" id="tabbtn-join" data-tab="join" aria-controls="tab-join"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 4v5M16.5 6.5h5"/></svg>我要報名</button>
 </nav>
 
 <template id="cardTpl"><div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="face" cx="100" cy="100" r="78"/><circle class="track" cx="100" cy="100" r="88"/><circle class="carc" cx="100" cy="100" r="88" pathLength="1000"/></svg></div>
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=692c319ae8"></script>
+<script type="module" src="app.js?v=fd2c47a0f5"></script>
 </body></html>

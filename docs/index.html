@@ -265,6 +265,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <p class="mlab">蘑菇大小</p><div class="mchips" id="rSize"></div>
    <p class="mlab">蘑菇種類</p><div id="rType"></div>
    <p class="mlab">還剩多久（預設 30 分）</p><div class="mchips" id="rLeft"></div>
+   <p class="mlab">目前已幾星（選填）</p><div class="mchips" id="rStars"></div>
    <label for="rNote" class="mlab" style="display:block">備註（選填）</label>
    <input id="rNote" maxlength="40" placeholder="例如：缺 3 人、101 夜景美片" autocomplete="off">
    <p class="err" id="rErr"></p>
@@ -306,7 +307,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
  </section>
 </main>
 
-<template id="raidTpl"><article class="rcard"><div class="rhead"><i class="rdot"></i><h3 class="rtitle"></h3><span class="rmine" hidden>你的揪團</span></div>
+<template id="raidTpl"><article class="rcard"><div class="rhead"><i class="rdot"></i><h3 class="rtitle"></h3><span class="wmega rstars" hidden></span><span class="rmine" hidden>你的揪團</span></div>
 <p class="rleft"></p><p class="rnote"></p><p class="rwho"></p>
 <div class="rbtns"><a class="rjoin" href="#">🌱 打開皮克敏加好友</a><span class="rself" hidden>這是你的揪團，其他玩家會在這裡看到「加好友」按鈕。</span><button class="rcopy" type="button">分享</button><button class="rdel" type="button" hidden>結束揪團</button></div></article></template>
 
@@ -325,5 +326,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=59b54f77ca"></script>
+<script type="module" src="app.js?v=e24ebbbc4f"></script>
 </body></html>

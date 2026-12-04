@@ -13,7 +13,7 @@ export function initRaids(db, auth, note, onPublished) {
   const raids = collection(db, "raids");
   const R = new Map(); // id -> { el, d, p }
   const st = { size: "", type: "", mins: 30 };
-  let loaded = false, unsub = null;
+  let loaded = false, unsub = null, lastEnd = 0; // lastEnd：已發布揪團的結束時間，FB 貼文要跟它一致
 
   /* ---------- 篩選與排序（記在這支手機上） ---------- */
   const CAT = { event: "event", postcard: "postcard", red: "color", yellow: "color", blue: "color", purple: "color", white: "color",
@@ -69,7 +69,7 @@ export function initRaids(db, auth, note, onPublished) {
     if (b.dataset.g === "size") st.size = st.size === b.dataset.v ? "" : b.dataset.v;
     if (b.dataset.g === "type") st.type = st.type === b.dataset.v ? "" : b.dataset.v;
     if (b.dataset.g === "mins") st.mins = +b.dataset.v;
-    syncChips(); saveForm(); $("#rFbOut").hidden = true;
+    syncChips(); saveForm(); $("#rFbOut").hidden = true; lastEnd = 0;
   });
   function saveForm() {
     try { localStorage.setItem("raid-form", JSON.stringify({ c: inp.value.trim().slice(0, 400), n: cleanName(nm.value), size: st.size, type: st.type, mins: st.mins })); } catch (e) {}
@@ -79,7 +79,7 @@ export function initRaids(db, auth, note, onPublished) {
     $("#rCodeShow").textContent = c ? "✓ " + pretty(c) : "";
     return c;
   }
-  const stale = () => { $("#rFbOut").hidden = true; };
+  const stale = () => { $("#rFbOut").hidden = true; lastEnd = 0; };
   inp.addEventListener("input", () => { showCode(); saveForm(); stale(); }); nm.addEventListener("input", () => { saveForm(); stale(); }); nt.addEventListener("input", stale);
   $("#rPaste").onclick = async () => {
     try { const t = await navigator.clipboard.readText(); if (t) { inp.value = t; showCode(); saveForm(); } }
@@ -96,11 +96,11 @@ export function initRaids(db, auth, note, onPublished) {
   function fbPost() {
     const code = check(); if (!code) return false;
     const ref = findReferral(inp.value), name = cleanName(nm.value), n = cleanNote(nt.value);
-    const end = Date.now() + st.mins * 60000;
+    const end = lastEnd || Date.now() + st.mins * 60000;
     const land = landingLink(LANDING, { code, name, ref, size: st.size, type: st.type, end, note: n });
     const who = name ? " " + name + " " : "我";
     $("#rPost").value = "🍄 揪打蘑菇：" + (mushLabel(st.size, st.type) || "蘑菇") +
-      "\n⏰ 還剩約 " + st.mins + " 分鐘（到 " + hhmm(end) + "）" + (n ? "\n📝 " + n : "") +
+      "\n⏰ 到 " + hhmm(end) + " 結束（還剩約 " + Math.max(1, Math.round((end - Date.now()) / 60000)) + " 分鐘）" + (n ? "\n📝 " + n : "") +
       "\n👉 手機點連結，直接打開皮克敏加" + who + "好友，加完我邀你進蘑菇：\n" + land + "\n（好友碼 " + pretty(code) + "）";
     $("#rFbOut").hidden = false;
     return true;
@@ -123,7 +123,7 @@ export function initRaids(db, auth, note, onPublished) {
     const btn = $("#rSubmit"); btn.disabled = true; btn.textContent = "發布中…";
     try {
       await setDoc(doc(raids, auth.currentUser.uid), data);
-      saveForm();
+      saveForm(); lastEnd = endAt;
       note("你的揪團已上架，記得回遊戲邀請加你好友的人。");
       setTimeout(() => note(""), 10000);
       fbPost(); // 同時產生 FB 貼文

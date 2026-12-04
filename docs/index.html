@@ -182,7 +182,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
  </section>
  <section class="band fwrap rsetup" aria-label="我要揪團">
   <h2 style="font-size:22px;margin-bottom:6px">我要揪團</h2>
-  <p class="fnote" style="margin:0 0 14px">發布後所有人都看得到，時間到自動下架。每支手機同時只能有一則揪團，再發一次會取代舊的。</p>
+  <p class="fnote" style="margin:0 0 14px">可以「發布到揪團板」讓打開這個網頁的人都看到（時間到自動下架；每支手機同時一則，再發會取代舊的），也可以「產生 FB 貼文」複製到 FB，別人點連結就能加你好友。</p>
   <div class="fcard" id="rForm">
    <label for="rInput">好友碼</label>
    <textarea id="rInput" placeholder="在遊戲「好友代碼」頁按複製，貼到這裡（例如 0998 6499 8095）" autocomplete="off" style="min-height:64px"></textarea>
@@ -195,7 +195,12 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <label for="rNote" class="mlab" style="display:block">備註（選填）</label>
    <input id="rNote" maxlength="40" placeholder="例如：缺 3 人、101 夜景美片" autocomplete="off">
    <p class="err" id="rErr"></p>
-   <div class="frow"><button class="pri fbig" id="rSubmit" type="button">發布揪團</button></div>
+   <div class="frow"><button class="pri fbig" id="rSubmit" type="button">發布到揪團板</button><button class="fbig" id="rFb" type="button">產生 FB 貼文</button></div>
+   <div id="rFbOut" hidden>
+    <label for="rPost" style="margin-top:14px">複製這段貼到 FB</label>
+    <textarea id="rPost" readonly style="min-height:140px"></textarea>
+    <div class="frow"><button class="pri" id="rCopyPost" type="button">複製貼文</button><button id="rShare" type="button">分享…</button></div>
+   </div>
   </div>
   <p class="fnote" style="text-align:center">非官方玩家工具，與 Nintendo、Scopely 無關。揪團只會保存到結束後 1 小時，之後自動刪除。</p>
  </section>
@@ -214,5 +219,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=95da0c18d7"></script>
+<script type="module" src="app.js?v=d772587ffd"></script>
 </body></html>

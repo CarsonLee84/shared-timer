@@ -1,8 +1,10 @@
 // 公開揪團板：主揪發布揪打蘑菇，其他玩家看到列表、點一下加好友。
 // 每個裝置（匿名帳號）同時只有一則揪團：文件 ID = 使用者 uid，再發一次會覆蓋。
 import { collection, doc, onSnapshot, setDoc, deleteDoc, query, where, orderBy, limit } from "firebase/firestore";
-import { $, SIZES, TYPE_GROUPS, mushLabel, mushColor, validSize, validType, findCode, pretty, gameLink,
-  cleanName, cleanNote, copy, hhmm } from "./friend-core.js";
+import { $, SIZES, TYPE_GROUPS, mushLabel, mushColor, validSize, validType, findCode, findReferral, pretty, gameLink,
+  landingLink, cleanName, cleanNote, copy, hhmm } from "./friend-core.js";
+
+const LANDING = new URL("f/", location.href.split("#")[0].split("?")[0]).href;
 
 const MINS = [10, 20, 30, 45, 60];
 const GRACE = 2 * 60000; // 結束後再顯示 2 分鐘
@@ -59,11 +61,37 @@ export function initRaids(db, auth, note) {
     try { const t = await navigator.clipboard.readText(); if (t) { inp.value = t; showCode(); saveForm(); } }
     catch (e) { inp.focus(); $("#rErr").textContent = "瀏覽器不允許直接讀取剪貼簿，請長按輸入框貼上。"; }
   };
-  $("#rSubmit").onclick = async () => {
+  function check() {
     const err = $("#rErr"); err.textContent = "";
     const code = showCode();
-    if (!code) { err.textContent = "請先貼上 12 位數的好友碼。"; inp.focus(); return; }
-    if (!st.size && !st.type) { err.textContent = "請至少選擇蘑菇大小或種類，大家才知道要打什麼。"; return; }
+    if (!code) { err.textContent = "請先貼上 12 位數的好友碼。"; inp.focus(); return ""; }
+    if (!st.size && !st.type) { err.textContent = "請至少選擇蘑菇大小或種類，大家才知道要打什麼。"; return ""; }
+    return code;
+  }
+  // FB 貼文：連結裡帶著蘑菇資訊，點進去的人會看到倒數和加好友按鈕
+  function fbPost() {
+    const code = check(); if (!code) return false;
+    const ref = findReferral(inp.value), name = cleanName(nm.value), n = cleanNote(nt.value);
+    const end = Date.now() + st.mins * 60000;
+    const land = landingLink(LANDING, { code, name, ref, size: st.size, type: st.type, end, note: n });
+    const who = name ? " " + name + " " : "我";
+    $("#rPost").value = "🍄 揪打蘑菇：" + (mushLabel(st.size, st.type) || "蘑菇") +
+      "\n⏰ 還剩約 " + st.mins + " 分鐘（到 " + hhmm(end) + "）" + (n ? "\n📝 " + n : "") +
+      "\n👉 手機點連結，直接打開皮克敏加" + who + "好友，加完我邀你進蘑菇：\n" + land + "\n（好友碼 " + pretty(code) + "）";
+    $("#rFbOut").hidden = false;
+    return true;
+  }
+  $("#rFb").onclick = () => { if (fbPost()) $("#rFbOut").scrollIntoView({ behavior: "smooth", block: "center" }); };
+  // 複製前重新產生，讓「還剩幾分鐘」以按下複製的時間計算
+  $("#rCopyPost").onclick = (e) => { if (fbPost()) copy($("#rPost").value, e.currentTarget); };
+  $("#rShare").onclick = async () => {
+    if (!fbPost()) return;
+    if (navigator.share) { try { await navigator.share({ text: $("#rPost").value }); } catch (e) {} }
+    else copy($("#rPost").value, $("#rShare"));
+  };
+  $("#rSubmit").onclick = async () => {
+    const err = $("#rErr");
+    const code = check(); if (!code) return;
     if (!auth.currentUser) { err.textContent = "還在連線中，請稍等一下再按。"; return; }
     const now = Date.now(), endAt = now + st.mins * 60000;
     const data = { code, name: cleanName(nm.value), size: st.size, type: st.type, note: cleanNote(nt.value),
@@ -73,11 +101,11 @@ export function initRaids(db, auth, note) {
       await setDoc(doc(raids, auth.currentUser.uid), data);
       nt.value = ""; saveForm();
       note("揪團已發布！大家在列表上就看得到，記得回遊戲邀請加你好友的人。");
-      $("#tab-friend").scrollIntoView({ behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       console.error(e);
       err.textContent = e && e.code === "permission-denied" ? "發布失敗：內容不符合規則，請檢查好友碼和備註長度。" : "發布失敗，請檢查網路後再試一次。";
-    } finally { btn.disabled = false; btn.textContent = "發布揪團"; }
+    } finally { btn.disabled = false; btn.textContent = "發布到揪團板"; }
   };
   syncChips(); showCode();
 

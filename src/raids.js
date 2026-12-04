@@ -1,6 +1,7 @@
 // 公開揪團板：主揪發布揪打蘑菇，其他玩家看到列表、點一下加好友。
 // 每個裝置（匿名帳號）同時只有一則揪團：文件 ID = 使用者 uid，再發一次會覆蓋。
 import { collection, doc, onSnapshot, setDoc, deleteDoc, query, where, orderBy, limit } from "firebase/firestore";
+import { track } from "./analytics.js";
 import { $, SIZES, TYPE_GROUPS, mushLabel, mushColor, validSize, validType, findCode, findReferral, pretty, gameLink,
   landingLink, cleanName, cleanNote, copy, hhmm } from "./friend-core.js";
 
@@ -107,7 +108,7 @@ export function initRaids(db, auth, note, onPublished) {
   }
   $("#rGoBoard").onclick = () => { if (onPublished) onPublished(); };
   // 複製前重新產生，讓「還剩幾分鐘」以按下複製的時間計算
-  $("#rCopyPost").onclick = (e) => { if (fbPost()) copy($("#rPost").value, e.currentTarget); };
+  $("#rCopyPost").onclick = (e) => { if (fbPost()) { copy($("#rPost").value, e.currentTarget); track("raid_copy_post"); } };
   $("#rShare").onclick = async () => {
     if (!fbPost()) return;
     if (navigator.share) { try { await navigator.share({ text: $("#rPost").value }); } catch (e) {} }
@@ -123,7 +124,7 @@ export function initRaids(db, auth, note, onPublished) {
     const btn = $("#rSubmit"); btn.disabled = true; btn.textContent = "發布中…";
     try {
       await setDoc(doc(raids, auth.currentUser.uid), data);
-      saveForm(); lastEnd = endAt;
+      saveForm(); lastEnd = endAt; track("raid_publish", { size: st.size || "none", mushroom: st.type || "none", minutes: st.mins });
       note("你的揪團已上架，記得回遊戲邀請加你好友的人。");
       setTimeout(() => note(""), 10000);
       fbPost(); // 同時產生 FB 貼文
@@ -141,9 +142,11 @@ export function initRaids(db, auth, note, onPublished) {
     const q = (s) => el.querySelector(s);
     const r = { id, el, d: null, p: { dot: q(".rdot"), title: q(".rtitle"), mine: q(".rmine"), left: q(".rleft"), note: q(".rnote"), who: q(".rwho"), join: q(".rjoin"), self: q(".rself"), cp: q(".rcopy"), del: q(".rdel") }, delArm: 0 };
     r.p.cp.onclick = () => copy(r.d.code, r.p.cp);
+    r.p.join.addEventListener("click", () => track("raid_add_friend", { from: "button" }));
     // 點卡片任何地方（按鈕以外）也會打開皮克敏加好友
     el.addEventListener("click", (e) => {
       if (e.target.closest("button, a") || !r.d || (auth.currentUser && r.id === auth.currentUser.uid)) return;
+      track("raid_add_friend", { from: "card" });
       location.href = gameLink(r.d.code, "");
     });
     r.p.del.onclick = async () => {

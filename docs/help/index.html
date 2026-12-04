@@ -152,7 +152,7 @@ footer{margin-top:28px;font-size:13px;color:var(--mute);text-align:center}
  <p>群組是用代碼加入的，資料沒有不見。記下你的<b>群組代碼</b>，在新手機上重新輸入就回來了；鎖屏通知也要在新手機上重新開一次。</p>
 </details>
 <details><summary>我的資料會被存起來嗎？</summary>
- <p>不需要註冊或登入。你發的揪團（好友碼、暱稱、備註）會公開顯示在揪團列表，結束後 1 小時自動刪除。計時器只有知道群組代碼的人看得到。</p>
+ <p>不需要註冊或登入。你發的揪團（好友碼、暱稱、備註）會公開顯示在揪團列表，結束後 1 小時自動刪除。計時器只有知道群組代碼的人看得到。另外，本站用 Google Analytics 統計匿名的使用次數（例如每天多少人打開、按了幾次加好友），送出的資料不含好友碼、暱稱或群組代碼。</p>
 </details>
 
 <a class="cta" href="../">開始使用蘑菇達人</a>
@@ -179,6 +179,16 @@ footer{margin-top:28px;font-size:13px;color:var(--mute);text-align:center}
   var d = document.getElementById("detected");
   if (inApp) d.textContent = "你現在是在 FB／LINE 的內建瀏覽器，請先照第 1 步改用" + (isAnd ? " Chrome " : " Safari ") + "打開。";
   else if (isIOS || isAnd) d.textContent = "已自動切到你的手機類型，不對的話點上面切換。";
+})();
+</script>
+<script>
+(function(){ if (location.hostname !== "carsonlee84.github.io") return;
+ var ID = "G-YL9JE8BK2R", strip = function(u){ try { var x = new URL(u, location.href); return x.origin + x.pathname; } catch (e) { return ""; } };
+ window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); };
+ gtag("js", new Date());
+ gtag("config", ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, page_location: location.origin + location.pathname, page_referrer: document.referrer ? strip(document.referrer) : "" });
+ gtag("event", "page_view", { page_title: "使用教學", page_location: location.origin + location.pathname });
+ var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID; document.head.appendChild(s);
 })();
 </script>
 </body></html>

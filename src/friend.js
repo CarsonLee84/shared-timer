@@ -1,6 +1,8 @@
 // 加好友連結的落地頁（/f/）：顯示好友碼、揪打蘑菇資訊和「打開皮克敏」按鈕。
 import { $, findCode, findReferral, cleanName, cleanNote, cleanRef, gameLink, landingLink, pretty, copy, drawQR, inApp,
   validSize, validType, mushLabel, mushColor, hhmm } from "./friend-core.js";
+import { initAnalytics, pageView, track } from "./analytics.js";
+initAnalytics();
 
 const params = new URLSearchParams(location.search);
 const vCode = findCode(params.get("c"));
@@ -18,7 +20,8 @@ if (!vCode) {
   $("#vName").textContent = name ? name + " 的好友碼" : "好友碼";
   $("#vCode").textContent = pretty(vCode);
   $("#vOpen").href = gameLink(vCode, ref);
-  $("#vCopy").onclick = (e) => copy(vCode, e.currentTarget);
+  $("#vOpen").addEventListener("click", () => track("landing_add_friend", { raid: !!(params.get("s") || params.get("m") || params.get("e")) }));
+  $("#vCopy").onclick = (e) => { copy(vCode, e.currentTarget); track("landing_copy_code"); };
   if (inApp) $("#vInApp").hidden = false;
   drawQR($("#vQR"), location.href);
   let title = "點一下加皮克敏好友";
@@ -45,11 +48,14 @@ if (!vCode) {
     tick(); setInterval(tick, 1000);
   }
   document.title = (name ? name + "｜" : "") + title;
+  pageView(size || type || end || note ? "加好友落地頁（揪團）" : "加好友落地頁");
 }
 
 function initMakePage() {
   $("#make").hidden = false;
   document.title = "做一個加好友連結｜蘑菇達人";
+  pageView("加好友連結產生器");
+  let madeOnce = false;
   const inp = $("#mInput"), nm = $("#mName"), err = $("#mErr");
   const base = new URL("./", location.href).href;
   try { const s = JSON.parse(localStorage.getItem("fc-make") || "null"); if (s) { inp.value = s.c || ""; nm.value = s.n || ""; } } catch (e) {}
@@ -70,6 +76,7 @@ function initMakePage() {
     $("#mText").value = text;
     $("#mTry").href = link;
     $("#mOut").hidden = false;
+    if (!madeOnce) { madeOnce = true; track("make_link"); }
     try { localStorage.setItem("fc-make", JSON.stringify({ c: code, n: name })); } catch (e) {}
   }
   inp.addEventListener("input", build); nm.addEventListener("input", build);
@@ -77,9 +84,10 @@ function initMakePage() {
     try { inp.value = await navigator.clipboard.readText(); build(); }
     catch (e) { err.textContent = "瀏覽器不讓讀剪貼簿，請長按輸入框手動貼上。"; }
   };
-  $("#mCopy").onclick = (e) => copy(link, e.currentTarget);
-  $("#mCopyText").onclick = (e) => copy(text, e.currentTarget);
+  $("#mCopy").onclick = (e) => { copy(link, e.currentTarget); track("make_copy", { what: "link" }); };
+  $("#mCopyText").onclick = (e) => { copy(text, e.currentTarget); track("make_copy", { what: "text" }); };
   $("#mShare").onclick = async (e) => {
+    track("make_copy", { what: "share" });
     if (navigator.share) { try { await navigator.share({ text }); } catch (x) {} }
     else copy(text, e.currentTarget);
   };

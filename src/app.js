@@ -5,6 +5,8 @@ import { getMessaging, getToken, deleteToken, isSupported } from "firebase/messa
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { firebaseConfig, vapidPublicKey, appCheckSiteKey } from "./firebase-config.js";
 import { initRaids } from "./raids.js";
+import { initAnalytics, pageView, track } from "./analytics.js";
+initAnalytics();
 
 const fbApp = initializeApp(firebaseConfig);
 // App Check：目前只監測、不強制（Firebase 主控台未開啟強制執行），權杖效期在主控台設為 7 天
@@ -172,7 +174,7 @@ $("#push").onclick = async () => {
   const perm = await Notification.requestPermission();
   if (perm !== "granted") { pushState(perm === "denied" ? "鎖屏通知：已封鎖" : "鎖屏通知：關"); note("沒有取得通知權限。要開啟的話，請到手機的 設定 → 通知，找到這個 App 打開。"); return; }
   pushState("鎖屏通知：設定中…", true);
-  try { await saveToken(); ls.set("cd-push", "1"); pushState("鎖屏通知：開", true); note("鎖屏通知已開啟：這個群組的計時器時間到，這支裝置都會收到通知。"); }
+  try { await saveToken(); ls.set("cd-push", "1"); track("push_enable"); pushState("鎖屏通知：開", true); note("鎖屏通知已開啟：這個群組的計時器時間到，這支裝置都會收到通知。"); }
   catch (e) { pushState("鎖屏通知：關"); note("通知設定失敗，請稍後再試一次。"); console.error(e); }
 };
 
@@ -246,10 +248,10 @@ function setGroup(code) {
 $("#gGo").onclick = () => {
   const c = normCode($("#gInput").value);
   if (!validCode(c)) { $("#gErr").textContent = "代碼要 4–12 個英文字母或數字。"; return; }
-  $("#gErr").textContent = ""; setGroup(c);
+  $("#gErr").textContent = ""; setGroup(c); track("group_join", { method: "code" });
 };
 $("#gInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#gGo").click(); } });
-$("#gNew").onclick = () => { setGroup(newCode()); note("已建立新群組，按「複製邀請連結」傳給要一起計時的人。"); };
+$("#gNew").onclick = () => { setGroup(newCode()); track("group_create"); note("已建立新群組，按「複製邀請連結」傳給要一起計時的人。"); };
 $("#gInvite").onclick = (e) => copyText("一起用「蘑菇達人」計時！點連結加入群組（代碼 " + group + "）：\n" + inviteLink(), e.currentTarget);
 $("#gCopyCode").onclick = (e) => copyText(group, e.currentTarget);
 let gLeaveArm = 0;
@@ -290,7 +292,7 @@ async function create(d) {
   if (!timers) return;
   const now = Date.now(); d.createdAt = now; d.updatedAt = now; const c = clean(d);
   const ref = doc(timers); upsert(ref.id, c); tick(true); busy.add(ref.id);
-  try { await setDoc(ref, withExpiry(c)); } catch (e) { drop(ref.id); tick(true); fail(e); } finally { busy.delete(ref.id); }
+  try { await setDoc(ref, withExpiry(c)); track("timer_create"); } catch (e) { drop(ref.id); tick(true); fail(e); } finally { busy.delete(ref.id); }
 }
 function act(t, a) {
   const d = t.d, now = Date.now();
@@ -408,6 +410,7 @@ function showTab(name) {
   $(".tools").hidden = name !== "timers";
   $("#tabTitle").textContent = "・" + TABS[name].title;
   if (raidsUI) raidsUI.setActive(name === "board");
+  pageView("蘑菇達人・" + TABS[name].title, name);
   ls.set("cd-tab", name);
   window.scrollTo(0, 0);
 }
@@ -420,7 +423,7 @@ window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
   if (validCode(g)) {
     setGroup(g);
     history.replaceState(null, "", location.pathname + "#timers");
-    note("已加入群組 " + g + "。");
+    note("已加入群組 " + g + "。"); track("group_join", { method: "invite" });
   } else setGroup(normCode(ls.get("cd-group")));
 }
 let raidsUI = null;

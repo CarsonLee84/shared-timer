@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/app.js --bundle --minify --format=esm --target=es2020,safari16 --outfile=docs/app.js && esbuild src/sw.js --bundle --minify --format=iife --target=es2020,safari16 --outfile=docs/sw.js"
+    "build": "esbuild src/app.js --bundle --minify --format=esm --target=es2020,safari16 --outfile=docs/app.js && esbuild src/sw.js --bundle --minify --format=iife --target=es2020,safari16 --outfile=docs/sw.js && esbuild src/friend.js --bundle --minify --format=esm --target=es2020,safari15 --outfile=docs/f/friend.js"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
     "firebase": "^13.4.0"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
   }
 }

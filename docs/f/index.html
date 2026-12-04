@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>點一下加皮克敏好友</title>
+<meta name="description" content="把皮克敏 Bloom 好友碼變成連結：手機點一下就打開遊戲加好友，不用再手動輸入 12 位數字。非官方玩家工具。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="點一下連結，直接加皮克敏好友">
+<meta property="og:description" content="手機點連結就打開皮克敏 Bloom 加好友，不用再切視窗、手動輸入好友碼。">
+<meta property="og:image" content="https://carsonlee84.github.io/shared-timer/f/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="theme-color" content="#1f7a4d">
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8f5,#101814);--card:light-dark(#ffffff,#18221d);--ink:light-dark(#14231b,#eaf3ee);--mute:light-dark(#56685e,#9db3a7);--line:light-dark(#d9e5de,#2a3a31);--green:#1f7a4d;--green2:light-dark(#1f7a4d,#4fc488);--warn:light-dark(#fff6d6,#3a3214)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;line-height:1.25;margin:8px 0 6px}
+.lead{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px}
+.code{font:800 clamp(34px,10vw,46px)/1.1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em;text-align:center;margin:6px 0 16px;white-space:nowrap}
+.who{text-align:center;color:var(--mute);margin:0}
+a.big,button.big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border-radius:999px;border:0;background:var(--green);color:#fff;font:700 19px/1 inherit;text-decoration:none;cursor:pointer}
+button{font:600 15px/1 inherit;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--green2);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:1 1 auto}
+.tip{background:var(--warn);border-radius:14px;padding:12px 14px;font-size:14px;margin:12px 0 0}
+.tip b{font-weight:700}
+.qr{width:180px;margin:6px auto 0;background:#fff;border-radius:12px;padding:8px}
+.qr svg{display:block;width:100%;height:auto}
+.small{font-size:13px;color:var(--mute)}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 6px}
+textarea,input{width:100%;font:16px/1.5 inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+.err{color:#c8231e;font-size:14px;margin:8px 0 0}.err:empty{display:none}
+.show{font:800 24px/1.2 ui-rounded,system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:0 0 10px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--mute);font-size:14px}
+ol{padding-inline-start:1.3em;margin:8px 0 0}
+footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
+[hidden]{display:none!important}
+</style></head><body>
+<main>
+
+<section id="visit" hidden>
+ <h1>點一下，加皮克敏好友</h1>
+ <div class="card">
+  <p class="who" id="vName">好友碼</p>
+  <div class="code" id="vCode"></div>
+  <a class="big" id="vOpen" href="#">🌱 打開皮克敏加好友</a>
+  <div class="row"><button id="vCopy" type="button">複製好友碼</button></div>
+  <div class="tip" id="vInApp" hidden>你正在 FB／LINE 的內建瀏覽器。<b>如果按了沒反應</b>：點右上角「⋯」→ 選「在外部瀏覽器開啟」（或 Safari），再按一次綠色按鈕。</div>
+  <details><summary>還是沒反應？</summary>
+   <ol><li>確認手機有安裝皮克敏 Bloom。</li><li>改用 Safari／Chrome 打開這一頁再按一次。</li><li>或按「複製好友碼」，到遊戲裡手動輸入。</li></ol>
+  </details>
+ </div>
+ <div class="card" style="text-align:center">
+  <p class="small" style="margin:0">在電腦上看？用手機掃這個 QR 碼</p>
+  <div class="qr" id="vQR"></div>
+ </div>
+ <a class="big" href="./" style="background:transparent;color:var(--green2);border:2px solid var(--green2)">我也要做自己的加好友連結</a>
+</section>
+
+<section id="make">
+ <h1>好友碼 → 一鍵加好友連結</h1>
+ <p class="lead">把皮克敏的好友碼貼進來，產生一個連結。別人在手機上點一下，就會打開遊戲加你好友，不用再手動輸入數字。</p>
+ <div class="card">
+  <label for="mInput">1. 貼上你的好友碼</label>
+  <textarea id="mInput" placeholder="在遊戲「好友代碼」頁按複製，貼到這裡（例如 0998 6499 8095）" autocomplete="off"></textarea>
+  <div class="row"><button id="mPaste" type="button">從剪貼簿貼上</button></div>
+  <label for="mName" style="margin-top:14px">2. 暱稱（選填，會顯示在連結頁面上）</label>
+  <input id="mName" maxlength="20" placeholder="例如：Carson" autocomplete="off">
+  <p class="err" id="mErr"></p>
+ </div>
+
+ <div id="mOut" hidden>
+  <div class="card">
+   <p class="small" style="margin:0 0 4px">你的好友碼</p>
+   <p class="show" id="mCodeShow"></p>
+   <label for="mPost">3. 複製這段貼到 FB</label>
+   <textarea id="mPost" readonly style="min-height:110px"></textarea>
+   <div class="row"><button class="big" id="mCopyPost" type="button" style="min-height:52px;font-size:17px">複製貼文</button></div>
+   <div class="row"><button id="mShare" type="button">分享…</button><button id="mCopyLink" type="button">只複製連結</button></div>
+   <input id="mLink" readonly aria-label="加好友連結" style="margin-top:10px;font-size:13px">
+  </div>
+  <div class="card" style="text-align:center">
+   <p class="small" style="margin:0">QR 碼（可以截圖貼到貼文或聊天）</p>
+   <div class="qr" id="mQR"></div>
+   <div class="row"><a class="big" id="mTest" href="#" style="min-height:46px;font-size:15px;background:transparent;color:var(--green2);border:2px solid var(--green2)">用這個連結打開皮克敏（測試）</a></div>
+   <p class="small">在自己手機上測試會打開遊戲，但不能加自己為好友。</p>
+  </div>
+ </div>
+</section>
+
+<footer>非官方玩家工具，與 Nintendo、Scopely 無關。<br>好友碼只存在連結本身，本站不收集或儲存任何資料。</footer>
+</main>
+<script type="module" src="friend.js"></script>
+</body></html>

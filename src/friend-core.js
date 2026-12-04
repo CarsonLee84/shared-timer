@@ -82,10 +82,10 @@ export const inApp = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|Messenger/i.test(n
 /* ---------- 主揪：產生自己的連結 ---------- */
 export function initMaker(landingBase) {
   const inp = $("#mInput"), nm = $("#mName"), note = $("#mNote");
-  const st = { mode: "friend", size: "", type: "", mins: 0 };
+  const st = { size: "", type: "", mins: 0 };
   try {
     const s = JSON.parse(localStorage.getItem("fc-last") || "null");
-    if (s) { inp.value = s.c || ""; nm.value = s.n || ""; st.mode = s.mode === "mush" ? "mush" : "friend"; st.size = validSize(s.size); st.type = validType(s.type); }
+    if (s) { inp.value = s.c || ""; nm.value = s.n || ""; st.size = validSize(s.size); st.type = validType(s.type); }
   } catch (e) {}
 
   // chips
@@ -108,8 +108,6 @@ export function initMaker(landingBase) {
       const on = (b.dataset.g === "size" && b.dataset.v === st.size) || (b.dataset.g === "type" && b.dataset.v === st.type) || (b.dataset.g === "mins" && b.dataset.v === String(st.mins));
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
     });
-    document.querySelectorAll("input[name=mMode]").forEach((r) => { r.checked = r.value === st.mode; });
-    $("#mushBox").hidden = st.mode !== "mush";
   }
   document.querySelectorAll("#mSize, #mType, #mLeft").forEach((box) => box.addEventListener("click", (e) => {
     const b = e.target.closest(".mchip"); if (!b) return;
@@ -118,7 +116,6 @@ export function initMaker(landingBase) {
     if (b.dataset.g === "mins") st.mins = +b.dataset.v;
     syncChips(); build();
   }));
-  document.querySelectorAll("input[name=mMode]").forEach((r) => (r.onchange = () => { st.mode = r.value; syncChips(); build(); }));
 
   function build() {
     const code = findCode(inp.value);
@@ -126,7 +123,7 @@ export function initMaker(landingBase) {
     const name = cleanName(nm.value);
     $("#mErr").textContent = "";
     if (!code) { $("#mOut").hidden = true; if (inp.value.trim()) $("#mErr").textContent = "找不到 12 位數的好友碼，請確認有完整貼上。"; save(name); return; }
-    const mush = st.mode === "mush";
+    const mush = true;
     const end = mush && st.mins ? Date.now() + st.mins * 60000 : 0;
     const n = mush ? cleanNote(note.value) : "";
     const land = landingLink(landingBase, { code, name, ref, size: mush ? st.size : "", type: mush ? st.type : "", end, note: n });
@@ -151,7 +148,7 @@ export function initMaker(landingBase) {
     save(name);
   }
   function save(name) {
-    try { localStorage.setItem("fc-last", JSON.stringify({ c: inp.value.trim().slice(0, 400), n: name, mode: st.mode, size: st.size, type: st.type })); } catch (e) {}
+    try { localStorage.setItem("fc-last", JSON.stringify({ c: inp.value.trim().slice(0, 400), n: name, size: st.size, type: st.type })); } catch (e) {}
   }
   inp.addEventListener("input", build); nm.addEventListener("input", build); note.addEventListener("input", build);
   $("#mPaste").onclick = async () => {

@@ -168,13 +168,9 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <p class="err" id="mErr"></p>
   </div>
   <div class="fcard">
-   <label>3. 用途</label>
-   <fieldset class="mmode"><legend class="sr">用途</legend>
-    <label class="seg"><input type="radio" name="mMode" value="friend" checked> 只加好友</label>
-    <label class="seg"><input type="radio" name="mMode" value="mush"> 🍄 揪打蘑菇</label>
-   </fieldset>
-   <div id="mushBox" hidden>
-    <p class="mlab">蘑菇大小</p><div class="mchips" id="mSize"></div>
+   <label>3. 蘑菇資訊</label>
+   <div id="mushBox">
+    <p class="mlab" style="margin-top:4px">蘑菇大小</p><div class="mchips" id="mSize"></div>
     <p class="mlab">蘑菇種類</p><div id="mType"></div>
     <p class="mlab">還剩多久（選填）</p><div class="mchips" id="mLeft"></div>
     <label for="mNote" class="mlab" style="display:block">備註（選填）</label>
@@ -211,5 +207,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=5cc964b822"></script>
+<script type="module" src="app.js?v=c83813b2f4"></script>
 </body></html>

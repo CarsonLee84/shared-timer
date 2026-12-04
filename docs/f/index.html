@@ -42,6 +42,7 @@ textarea{min-height:84px;resize:vertical}
 details{margin-top:12px}summary{cursor:pointer;color:var(--mute);font-size:14px}
 ol{padding-inline-start:1.3em;margin:8px 0 0}
 .mush{border-width:2px}.mtitle{font-weight:800;font-size:20px;margin:0;display:flex;align-items:center;gap:10px}.mtitle i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}.mleft{font:700 17px/1.4 inherit;margin:6px 0 0;color:var(--green2)}.mleft.over{color:var(--mute)}.mnote{margin:6px 0 0;color:var(--mute)}.mnote:empty{display:none}
+.mk{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:2px solid var(--green2);border-radius:999px;color:var(--green2);font-weight:700;font-size:16px;text-decoration:none;background:transparent}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .topbar .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}
 .topbar img{width:30px;height:30px;border-radius:8px}
@@ -91,24 +92,23 @@ footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
   <p class="who" id="vName">好友碼</p>
   <div class="code" id="vCode"></div>
   <a class="big" id="vOpen" href="#">🌱 打開皮克敏加好友</a>
-  <div class="row"><button id="vCopy" type="button">複製好友碼</button></div>
+  <div class="row"><a id="vMake" class="mk" href="./">🔗 我也要做自己的加好友連結</a></div>
   <div class="tip" id="vInApp" hidden>
    按了綠色按鈕<b>卻跑去 App Store</b>？改用瀏覽器打開這一頁，再按一次綠色按鈕：
    <a class="big alt" id="vExt" href="#">改用 Safari 打開這一頁</a>
   </div>
   <details><summary>還是沒反應？</summary>
-   <ol><li>確認手機有安裝皮克敏 Bloom。</li><li>改用 Safari／Chrome 打開這一頁再按一次。</li><li>或按「複製好友碼」，到遊戲裡手動輸入。</li></ol>
+   <ol><li>確認手機有安裝皮克敏 Bloom。</li><li>改用 Safari／Chrome 打開這一頁再按一次。</li><li>或照上面的好友碼，到遊戲裡手動輸入。</li></ol>
   </details>
  </div>
  <div class="card" style="text-align:center">
   <p class="small" style="margin:0">在電腦上看？用手機掃這個 QR 碼</p>
   <div class="qr" id="vQR"></div>
  </div>
- <a class="big" href="./" style="background:transparent;color:var(--green2);border:2px solid var(--green2)">我也要做自己的加好友連結</a>
 </section>
 
 
 <footer>蘑菇達人・非官方玩家工具，與 Nintendo、Scopely 無關。<br>好友碼只存在連結本身，不會被儲存。本站用 Google Analytics 統計匿名的使用次數，不含好友碼與暱稱。</footer>
 </main>
-<script type="module" src="friend.js?v=e8b2ede371"></script>
+<script type="module" src="friend.js?v=c07393fc05"></script>
 </body></html>

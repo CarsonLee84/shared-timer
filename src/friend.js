@@ -24,7 +24,7 @@ if (!vCode) {
   $("#vCode").textContent = pretty(vCode);
   $("#vOpen").href = gameLink(vCode, ref);
   $("#vOpen").addEventListener("click", () => track("landing_add_friend", { method: "onelink", inapp: !!inApp, raid: !!(params.get("s") || params.get("m") || params.get("e")), warrior: params.get("w") === "1" }));
-  $("#vCopy").onclick = (e) => { copy(vCode, e.currentTarget); track("landing_copy_code"); };
+  $("#vMake").addEventListener("click", () => track("landing_make_own"));
   // FB／LINE 內建瀏覽器：官方 onelink 會被導去 App Store；iPhone 用 x-safari- 跳到 Safari（已實測可用），Android 用 intent 跳 Chrome
   const ua = navigator.userAgent;
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

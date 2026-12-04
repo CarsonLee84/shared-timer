@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+<rect width="1200" height="630" fill="#12805F"/>
+<g transform="translate(80,115) scale(0.78)">
+<rect width="512" height="512" rx="110" fill="#0E6B4F"/>
+<circle cx="256" cy="256" r="166" fill="none" stroke="#34A082" stroke-width="32"/>
+<circle cx="256" cy="256" r="166" fill="none" stroke="#FF4F8B" stroke-width="32" stroke-linecap="round" stroke-dasharray="722 1043" transform="rotate(-90 256 256)"/>
+<rect x="224" y="260" width="65" height="94" rx="25" fill="#FFF6E5"/>
+<path d="M155,281 Q155,159 256,159 Q357,159 357,281 Z" fill="#FFB020"/>
+<circle cx="203" cy="236" r="17" fill="#FFF6E5"/><circle cx="268" cy="192" r="11" fill="#FFF6E5"/><circle cx="318" cy="248" r="8" fill="#FFF6E5"/>
+</g>
+<g font-family="Noto Sans CJK TC" fill="#FFFFFF">
+<text x="560" y="235" font-size="104" font-weight="700">蘑菇達人</text>
+<text x="562" y="318" font-size="40" fill="#FFE7A8">皮克敏玩家的揪團小幫手</text>
+<text x="562" y="400" font-size="34">✔ 點一下就打開皮克敏加好友</text>
+<text x="562" y="452" font-size="34">✔ 揪團列表即時更新</text>
+<text x="562" y="504" font-size="34">✔ 親友共享蘑菇鬧鐘・鎖屏通知</text>
+</g>
+<text x="1160" y="600" font-family="Noto Sans CJK TC" font-size="22" fill="#BFE6D8" text-anchor="end">非官方玩家工具</text>
+</svg>

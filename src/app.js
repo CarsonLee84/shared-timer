@@ -3,7 +3,7 @@ import { getAuth, signInAnonymously, onAuthStateChanged } from "firebase/auth";
 import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, query, limit } from "firebase/firestore";
 import { getMessaging, getToken, deleteToken, isSupported } from "firebase/messaging";
 import { firebaseConfig, vapidPublicKey } from "./firebase-config.js";
-import { initMaker } from "./friend-core.js";
+import { initRaids } from "./raids.js";
 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
@@ -261,6 +261,7 @@ onAuthStateChanged(auth, (user) => {
     loaded = true; tick(true);
   }, (e) => { console.error(e); loaded = true; tick(true); note("同步中斷了，請重新整理頁面。"); });
   initPush();
+  raidsUI.subscribe();
 });
 signInAnonymously(auth).catch((e) => { console.error(e); note("登入失敗，請重新整理頁面。"); });
 
@@ -318,7 +319,7 @@ f.addEventListener("submit", (e) => { e.preventDefault(); apply(true); });
 $("#save").onclick = () => apply(false);
 
 /* ---------- tabs ---------- */
-const TABS = { timers: { pane: "#tab-timers", title: "共享倒數計時" }, friend: { pane: "#tab-friend", title: "加好友連結" } };
+const TABS = { timers: { pane: "#tab-timers", title: "共享倒數計時" }, friend: { pane: "#tab-friend", title: "揪團打蘑菇" } };
 let curTab = "";
 function showTab(name) {
   if (!TABS[name]) name = "timers";
@@ -339,6 +340,6 @@ document.querySelectorAll(".tabbar [data-tab]").forEach((b) => (b.onclick = () =
 }));
 window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1) || ls.get("cd-tab") || "timers");
-initMaker(new URL("f/", location.href.split("#")[0].split("?")[0]).href);
+const raidsUI = initRaids(db, auth, (t) => { $("#rMsg").textContent = t; });
 
 setInterval(() => tick(false), 250);

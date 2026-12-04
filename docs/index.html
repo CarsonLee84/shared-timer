@@ -115,6 +115,21 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 .mgroup>span{font-size:13px;color:var(--mute);padding-top:10px}
 .mchip{min-height:40px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .mchip i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-block}
+
+.rlist{display:grid;gap:12px}
+.rcard{border:2px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--bg)}
+.rhead{display:flex;align-items:center;gap:10px}
+.rdot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
+.rtitle{font-size:18px;flex:1}
+.rmine{font-size:12px;font-weight:700;color:var(--red-ink);border:1px solid var(--red);border-radius:999px;padding:2px 8px}
+.rleft{margin:6px 0 0;font-weight:700;color:#1f7a4d;font-variant-numeric:tabular-nums}
+.rleft.over{color:var(--mute)}
+.rnote{margin:4px 0 0}.rwho{margin:4px 0 0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.rbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rjoin{flex:1 1 140px;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;background:#1f7a4d;color:#fff;font-weight:700;text-decoration:none}
+.rjoin[hidden]{display:none}
+.rsetup{border-top:1px solid var(--line)}
+
 .mchip.on{border-color:var(--red);color:var(--red-ink);font-weight:700;background:color-mix(in srgb,var(--red) 8%,transparent)}
 
 </style></head><body>
@@ -157,55 +172,47 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 </main>
 
 <main id="tab-friend" hidden>
- <section class="band fwrap" aria-label="加好友連結">
-  <p class="lead">把皮克敏的好友碼貼進來，產生一個連結。別人在手機上點一下，就會打開遊戲加你好友，不用再手動輸入數字。</p>
-  <div class="fcard">
-   <label for="mInput">1. 貼上你的好友碼</label>
-   <textarea id="mInput" placeholder="在遊戲「好友代碼」頁按複製，貼到這裡（例如 0998 6499 8095）" autocomplete="off"></textarea>
-   <div class="frow"><button id="mPaste" type="button">從剪貼簿貼上</button></div>
-   <label for="mName" style="margin-top:14px">2. 暱稱（選填，會顯示在連結頁面上）</label>
-   <input id="mName" maxlength="20" placeholder="例如：Carson" autocomplete="off">
-   <p class="err" id="mErr"></p>
+ <section class="band fwrap" aria-label="揪團中">
+  <div class="listHead"><h2>揪團中<span class="count" id="rCount"></span></h2></div>
+  <p class="fnote" style="margin:0 0 12px">按「加好友」會打開皮克敏加主揪好友，加完等主揪在遊戲裡邀請你進蘑菇。</p>
+  <p id="rMsg" class="note" aria-live="polite"></p>
+  <div id="rList" class="rlist"></div>
+  <p id="rEmpty" class="empty" hidden>現在沒有人在揪團，你可以在下方發起第一團。</p>
+  <p id="rLoading" class="empty">連線中…</p>
+ </section>
+ <section class="band fwrap rsetup" aria-label="我要揪團">
+  <h2 style="font-size:22px;margin-bottom:6px">我要揪團</h2>
+  <p class="fnote" style="margin:0 0 14px">發布後所有人都看得到，時間到自動下架。每支手機同時只能有一則揪團，再發一次會取代舊的。</p>
+  <div class="fcard" id="rForm">
+   <label for="rInput">好友碼</label>
+   <textarea id="rInput" placeholder="在遊戲「好友代碼」頁按複製，貼到這裡（例如 0998 6499 8095）" autocomplete="off" style="min-height:64px"></textarea>
+   <div class="frow" style="align-items:center"><button id="rPaste" type="button">從剪貼簿貼上</button><span id="rCodeShow" class="fshow" style="font-size:18px;margin:0;flex:0 1 auto"></span></div>
+   <label for="rName" style="margin-top:14px">暱稱（選填）</label>
+   <input id="rName" maxlength="20" placeholder="例如：Carson" autocomplete="off">
+   <p class="mlab">蘑菇大小</p><div class="mchips" id="rSize"></div>
+   <p class="mlab">蘑菇種類</p><div id="rType"></div>
+   <p class="mlab">還剩多久</p><div class="mchips" id="rLeft"></div>
+   <label for="rNote" class="mlab" style="display:block">備註（選填）</label>
+   <input id="rNote" maxlength="40" placeholder="例如：缺 3 人、101 夜景美片" autocomplete="off">
+   <p class="err" id="rErr"></p>
+   <div class="frow"><button class="pri fbig" id="rSubmit" type="button">發布揪團</button></div>
   </div>
-  <div class="fcard">
-   <label>3. 蘑菇資訊</label>
-   <div id="mushBox">
-    <p class="mlab" style="margin-top:4px">蘑菇大小</p><div class="mchips" id="mSize"></div>
-    <p class="mlab">蘑菇種類</p><div id="mType"></div>
-    <p class="mlab">還剩多久（選填）</p><div class="mchips" id="mLeft"></div>
-    <label for="mNote" class="mlab" style="display:block">備註（選填）</label>
-    <input id="mNote" maxlength="40" placeholder="例如：缺 3 人、5 分鐘後開打" autocomplete="off">
-   </div>
-  </div>
-  <div id="mOut" hidden>
-   <div class="fcard">
-    <p class="fnote" style="margin:0 0 4px">你的好友碼</p>
-    <p class="fshow" id="mCodeShow"></p>
-    <label for="mPost">複製這段貼到 FB</label>
-    <textarea id="mPost" readonly style="min-height:110px"></textarea>
-    <div class="frow"><button class="pri fbig" id="mCopyPost" type="button">複製貼文</button></div>
-    <div class="frow"><button id="mShare" type="button">分享…</button><button id="mCopyLink" type="button">只複製連結</button></div>
-    <input id="mLink" readonly aria-label="加好友連結" style="margin-top:10px;font-size:13px">
-   </div>
-   <div class="fcard" style="text-align:center">
-    <p class="fnote" style="margin:0">QR 碼（可以截圖貼到貼文或聊天）</p>
-    <div class="qr" id="mQR"></div>
-    <div class="frow"><a class="btnlink" id="mTest" href="#">用這個連結打開皮克敏（測試）</a></div>
-    <p class="fnote">在自己手機上測試會打開遊戲，但不能加自己為好友。</p>
-   </div>
-  </div>
-  <p class="fnote" style="text-align:center">非官方玩家工具，與 Nintendo、Scopely 無關。好友碼只存在連結本身，不會被收集。</p>
+  <p class="fnote" style="text-align:center">非官方玩家工具，與 Nintendo、Scopely 無關。揪團只會保存到結束後 1 小時，之後自動刪除。</p>
  </section>
 </main>
 
+<template id="raidTpl"><article class="rcard"><div class="rhead"><i class="rdot"></i><h3 class="rtitle"></h3><span class="rmine" hidden>你的揪團</span></div>
+<p class="rleft"></p><p class="rnote"></p><p class="rwho"></p>
+<div class="rbtns"><a class="rjoin" href="#">🌱 加好友</a><button class="rcopy" type="button">複製好友碼</button><button class="rdel" type="button" hidden>結束揪團</button></div></article></template>
+
 <nav class="tabbar" role="tablist" aria-label="切換頁面">
  <button type="button" role="tab" id="tabbtn-timers" data-tab="timers" aria-controls="tab-timers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>計時器</button>
- <button type="button" role="tab" id="tabbtn-friend" data-tab="friend" aria-controls="tab-friend"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M18 8v6M15 11h6"/></svg>加好友</button>
+ <button type="button" role="tab" id="tabbtn-friend" data-tab="friend" aria-controls="tab-friend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 7 0 0 1 18 0z"/><path d="M9 12v6a3 3 0 0 0 6 0v-6"/><circle cx="8" cy="8.5" r="1"/><circle cx="14.5" cy="7" r="1"/></svg>揪蘑菇</button>
 </nav>
 
 <template id="cardTpl"><div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="face" cx="100" cy="100" r="78"/><circle class="track" cx="100" cy="100" r="88"/><circle class="carc" cx="100" cy="100" r="88" pathLength="1000"/></svg></div>
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=36654ea51e"></script>
+<script type="module" src="app.js?v=95da0c18d7"></script>
 </body></html>

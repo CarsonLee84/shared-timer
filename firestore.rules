@@ -20,6 +20,28 @@ service cloud.firestore {
         && d.running is bool;
     }
 
+
+    // Public raid board: one raid per signed-in user (doc id = uid), visible to everyone signed in.
+    match /raids/{uid} {
+      allow read: if signedIn();
+      allow delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && validRaid(request.resource.data);
+    }
+
+    function validRaid(d) {
+      return d.keys().hasOnly(['code', 'name', 'size', 'type', 'note', 'endAt', 'createdAt', 'expireAt'])
+        && d.code is string && d.code.matches('^[0-9]{12}$')
+        && d.name is string && d.name.size() <= 20
+        && d.size is string && d.size in ['giant', 'large', 'normal', 'small', '']
+        && d.type is string && d.type.size() <= 12
+        && d.note is string && d.note.size() <= 40
+        && d.endAt is int
+        && d.endAt > request.time.toMillis() - 120000
+        && d.endAt < request.time.toMillis() + 2 * 3600000
+        && d.createdAt is int
+        && d.expireAt is timestamp;
+    }
+
     // Push tokens: each device writes only its own entry; nobody can list them from the app.
     match /devices/{token} {
       allow read: if false;

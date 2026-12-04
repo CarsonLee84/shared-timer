@@ -1,0 +1,143 @@
+// 公開揪團板：主揪發布揪打蘑菇，其他玩家看到列表、點一下加好友。
+// 每個裝置（匿名帳號）同時只有一則揪團：文件 ID = 使用者 uid，再發一次會覆蓋。
+import { collection, doc, onSnapshot, setDoc, deleteDoc, query, where, orderBy, limit } from "firebase/firestore";
+import { $, SIZES, TYPE_GROUPS, mushLabel, mushColor, validSize, validType, findCode, pretty, gameLink,
+  cleanName, cleanNote, copy, hhmm } from "./friend-core.js";
+
+const MINS = [10, 20, 30, 45, 60];
+const GRACE = 2 * 60000; // 結束後再顯示 2 分鐘
+
+export function initRaids(db, auth, note) {
+  const raids = collection(db, "raids");
+  const R = new Map(); // id -> { el, d, p }
+  const st = { size: "", type: "", mins: 30 };
+  let loaded = false, unsub = null;
+
+  /* ---------- 表單 ---------- */
+  const inp = $("#rInput"), nm = $("#rName"), nt = $("#rNote");
+  try {
+    const s = JSON.parse(localStorage.getItem("raid-form") || "null");
+    if (s) { inp.value = s.c || ""; nm.value = s.n || ""; st.size = validSize(s.size); st.type = validType(s.type); if (MINS.includes(s.mins)) st.mins = s.mins; }
+  } catch (e) {}
+  const chip = (label, val, group, color) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "mchip"; b.dataset.v = val; b.dataset.g = group;
+    if (color) { const dot = document.createElement("i"); dot.style.background = color; b.appendChild(dot); }
+    b.appendChild(document.createTextNode(label)); return b;
+  };
+  for (const [k, label] of SIZES) $("#rSize").appendChild(chip(label, k, "size"));
+  for (const [gname, list] of TYPE_GROUPS) {
+    const row = document.createElement("div"); row.className = "mgroup";
+    const h = document.createElement("span"); h.textContent = gname; row.appendChild(h);
+    const wrap = document.createElement("div"); wrap.className = "mchips";
+    for (const [k, label, color] of list) wrap.appendChild(chip(label, k, "type", color));
+    row.appendChild(wrap); $("#rType").appendChild(row);
+  }
+  for (const m of MINS) $("#rLeft").appendChild(chip(m + " 分", String(m), "mins"));
+  function syncChips() {
+    document.querySelectorAll("#rForm .mchip").forEach((b) => {
+      const on = (b.dataset.g === "size" && b.dataset.v === st.size) || (b.dataset.g === "type" && b.dataset.v === st.type) || (b.dataset.g === "mins" && b.dataset.v === String(st.mins));
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+    });
+  }
+  $("#rForm").addEventListener("click", (e) => {
+    const b = e.target.closest(".mchip"); if (!b) return;
+    if (b.dataset.g === "size") st.size = st.size === b.dataset.v ? "" : b.dataset.v;
+    if (b.dataset.g === "type") st.type = st.type === b.dataset.v ? "" : b.dataset.v;
+    if (b.dataset.g === "mins") st.mins = +b.dataset.v;
+    syncChips(); saveForm();
+  });
+  function saveForm() {
+    try { localStorage.setItem("raid-form", JSON.stringify({ c: inp.value.trim().slice(0, 400), n: cleanName(nm.value), size: st.size, type: st.type, mins: st.mins })); } catch (e) {}
+  }
+  function showCode() {
+    const c = findCode(inp.value);
+    $("#rCodeShow").textContent = c ? "✓ " + pretty(c) : "";
+    return c;
+  }
+  inp.addEventListener("input", () => { showCode(); saveForm(); }); nm.addEventListener("input", saveForm);
+  $("#rPaste").onclick = async () => {
+    try { const t = await navigator.clipboard.readText(); if (t) { inp.value = t; showCode(); saveForm(); } }
+    catch (e) { inp.focus(); $("#rErr").textContent = "瀏覽器不允許直接讀取剪貼簿，請長按輸入框貼上。"; }
+  };
+  $("#rSubmit").onclick = async () => {
+    const err = $("#rErr"); err.textContent = "";
+    const code = showCode();
+    if (!code) { err.textContent = "請先貼上 12 位數的好友碼。"; inp.focus(); return; }
+    if (!st.size && !st.type) { err.textContent = "請至少選擇蘑菇大小或種類，大家才知道要打什麼。"; return; }
+    if (!auth.currentUser) { err.textContent = "還在連線中，請稍等一下再按。"; return; }
+    const now = Date.now(), endAt = now + st.mins * 60000;
+    const data = { code, name: cleanName(nm.value), size: st.size, type: st.type, note: cleanNote(nt.value),
+      endAt, createdAt: now, expireAt: new Date(endAt + 60 * 60000) };
+    const btn = $("#rSubmit"); btn.disabled = true; btn.textContent = "發布中…";
+    try {
+      await setDoc(doc(raids, auth.currentUser.uid), data);
+      nt.value = ""; saveForm();
+      note("揪團已發布！大家在列表上就看得到，記得回遊戲邀請加你好友的人。");
+      $("#tab-friend").scrollIntoView({ behavior: "smooth" });
+    } catch (e) {
+      console.error(e);
+      err.textContent = e && e.code === "permission-denied" ? "發布失敗：內容不符合規則，請檢查好友碼和備註長度。" : "發布失敗，請檢查網路後再試一次。";
+    } finally { btn.disabled = false; btn.textContent = "發布揪團"; }
+  };
+  syncChips(); showCode();
+
+  /* ---------- 列表 ---------- */
+  function mk(id) {
+    const el = $("#raidTpl").content.firstElementChild.cloneNode(true);
+    const q = (s) => el.querySelector(s);
+    const r = { id, el, d: null, p: { dot: q(".rdot"), title: q(".rtitle"), mine: q(".rmine"), left: q(".rleft"), note: q(".rnote"), who: q(".rwho"), join: q(".rjoin"), cp: q(".rcopy"), del: q(".rdel") }, delArm: 0 };
+    r.p.cp.onclick = () => copy(r.d.code, r.p.cp);
+    r.p.del.onclick = async () => {
+      const now = Date.now();
+      if (!r.delArm || now > r.delArm) { r.delArm = now + 3000; r.p.del.textContent = "確定結束？"; r.p.del.classList.add("warn"); return; }
+      try { await deleteDoc(doc(raids, id)); } catch (e) { note("結束失敗，請再試一次。"); }
+    };
+    return r;
+  }
+  function clean(d) {
+    return { code: findCode(d.code), name: cleanName(d.name), size: validSize(d.size), type: validType(d.type), note: cleanNote(d.note),
+      endAt: typeof d.endAt === "number" ? d.endAt : 0, createdAt: typeof d.createdAt === "number" ? d.createdAt : 0 };
+  }
+  function draw(r, now) {
+    const d = r.d, p = r.p, left = d.endAt - now, mine = auth.currentUser && r.id === auth.currentUser.uid;
+    p.dot.style.background = mushColor(d.type);
+    r.el.style.borderColor = mine ? "var(--red)" : "";
+    p.title.textContent = mushLabel(d.size, d.type) || "蘑菇";
+    p.mine.hidden = !mine; p.del.hidden = !mine;
+    if (r.delArm && now > r.delArm) { r.delArm = 0; p.del.textContent = "結束揪團"; p.del.classList.remove("warn"); }
+    if (left > 0) {
+      const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+      p.left.textContent = "⏰ 還剩 " + m + " 分 " + String(s).padStart(2, "0") + " 秒（到 " + hhmm(d.endAt) + "）";
+      p.left.classList.remove("over");
+    } else { p.left.textContent = "已結束"; p.left.classList.add("over"); }
+    p.note.textContent = d.note; p.note.hidden = !d.note;
+    p.who.textContent = (d.name ? d.name + "・" : "") + "好友碼 " + pretty(d.code);
+    p.join.href = gameLink(d.code, "");
+    p.join.hidden = mine;
+  }
+  function render() {
+    if (!loaded) return;
+    const now = Date.now();
+    const list = [...R.values()].filter((r) => r.d.code && r.d.endAt + GRACE > now)
+      .sort((a, b) => (a.d.endAt <= now) - (b.d.endAt <= now) || b.d.createdAt - a.d.createdAt);
+    const box = $("#rList");
+    const ids = list.map((r) => r.id).join(",");
+    if (box.dataset.ids !== ids) { box.dataset.ids = ids; box.replaceChildren(...list.map((r) => r.el)); }
+    for (const r of list) draw(r, now);
+    $("#rLoading").hidden = true; $("#rEmpty").hidden = list.length > 0;
+    const live = list.filter((r) => r.d.endAt > now).length;
+    $("#rCount").textContent = list.length ? live + " 團進行中" : "";
+  }
+  function subscribe() {
+    if (unsub) return;
+    const q = query(raids, where("endAt", ">", Date.now() - GRACE), orderBy("endAt"), limit(200));
+    unsub = onSnapshot(q, (snap) => {
+      const seen = new Set();
+      for (const ds of snap.docs) { seen.add(ds.id); let r = R.get(ds.id); if (!r) { r = mk(ds.id); R.set(ds.id, r); } r.d = clean(ds.data()); }
+      for (const id of [...R.keys()]) if (!seen.has(id)) R.delete(id);
+      loaded = true; render();
+    }, (e) => { console.error(e); loaded = true; render(); $("#rEmpty").hidden = true; note("揪團列表同步中斷了，請重新整理頁面。"); });
+  }
+  setInterval(render, 1000);
+  return { subscribe };
+}

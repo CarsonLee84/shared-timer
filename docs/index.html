@@ -128,7 +128,14 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 .rbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .rjoin{flex:1 1 140px;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;background:#1f7a4d;color:#fff;font-weight:700;text-decoration:none}
 .rjoin[hidden]{display:none}
-.rsetup{border-top:1px solid var(--line)}
+
+.live{font-size:12px;color:#1f7a4d;font-weight:600}
+.filters{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:14px;display:grid;gap:8px}
+.frow2{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:8px;align-items:start}
+.frow2>span{font-size:13px;color:var(--mute);padding-top:9px}
+.filters .mchip{min-height:36px;font-size:13px;padding:0 11px}
+.tabbar{grid-template-columns:repeat(3,1fr)!important}
+
 
 .mchip.on{border-color:var(--red);color:var(--red-ink);font-weight:700;background:color-mix(in srgb,var(--red) 8%,transparent)}
 
@@ -171,18 +178,26 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
  </section>
 </main>
 
-<main id="tab-friend" hidden>
- <section class="band fwrap" aria-label="揪團中">
-  <div class="listHead"><h2>揪團中<span class="count" id="rCount"></span></h2></div>
+<main id="tab-board" hidden>
+ <section class="band fwrap" aria-label="揪團列表">
+  <div class="listHead"><h2>揪團中<span class="count" id="rCount"></span></h2><span class="live">● 即時更新</span></div>
+  <div class="filters" id="rFilters">
+   <div class="frow2"><span>排序</span><div class="mchips" id="fSort"></div></div>
+   <div class="frow2"><span>大小</span><div class="mchips" id="fSize"></div></div>
+   <div class="frow2"><span>種類</span><div class="mchips" id="fCat"></div></div>
+  </div>
   <p class="fnote" style="margin:0 0 12px">按「加好友」會打開皮克敏加主揪好友，加完等主揪在遊戲裡邀請你進蘑菇。</p>
   <p id="rMsg" class="note" aria-live="polite"></p>
   <div id="rList" class="rlist"></div>
-  <p id="rEmpty" class="empty" hidden>現在沒有人在揪團，你可以在下方發起第一團。</p>
+  <p id="rEmpty" class="empty" hidden>現在沒有人在揪團，到「我要揪團」發起第一團吧。</p>
+  <p id="rNoMatch" class="empty" hidden>沒有符合篩選條件的揪團，換個條件看看。</p>
   <p id="rLoading" class="empty">連線中…</p>
  </section>
- <section class="band fwrap rsetup" aria-label="我要揪團">
-  <h2 style="font-size:22px;margin-bottom:6px">我要揪團</h2>
-  <p class="fnote" style="margin:0 0 14px">可以「發布到揪團板」讓打開這個網頁的人都看到（時間到自動下架；每支手機同時一則，再發會取代舊的），也可以「產生 FB 貼文」複製到 FB，別人點連結就能加你好友。</p>
+</main>
+
+<main id="tab-raid" hidden>
+ <section class="band fwrap" aria-label="我要揪團">
+    <p class="fnote" style="margin:0 0 14px">可以「發布到揪團板」讓打開這個網頁的人都看到（時間到自動下架；每支手機同時一則，再發會取代舊的），也可以「產生 FB 貼文」複製到 FB，別人點連結就能加你好友。</p>
   <div class="fcard" id="rForm">
    <label for="rInput">好友碼</label>
    <textarea id="rInput" placeholder="在遊戲「好友代碼」頁按複製，貼到這裡（例如 0998 6499 8095）" autocomplete="off" style="min-height:64px"></textarea>
@@ -212,12 +227,13 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 
 <nav class="tabbar" role="tablist" aria-label="切換頁面">
  <button type="button" role="tab" id="tabbtn-timers" data-tab="timers" aria-controls="tab-timers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>計時器</button>
- <button type="button" role="tab" id="tabbtn-friend" data-tab="friend" aria-controls="tab-friend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 7 0 0 1 18 0z"/><path d="M9 12v6a3 3 0 0 0 6 0v-6"/><circle cx="8" cy="8.5" r="1"/><circle cx="14.5" cy="7" r="1"/></svg>揪蘑菇</button>
+ <button type="button" role="tab" id="tabbtn-board" data-tab="board" aria-controls="tab-board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>揪團列表</button>
+ <button type="button" role="tab" id="tabbtn-raid" data-tab="raid" aria-controls="tab-raid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 7 0 0 1 18 0z"/><path d="M9 12v6a3 3 0 0 0 6 0v-6"/><circle cx="8" cy="8.5" r="1"/><circle cx="14.5" cy="7" r="1"/></svg>我要揪團</button>
 </nav>
 
 <template id="cardTpl"><div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="face" cx="100" cy="100" r="78"/><circle class="track" cx="100" cy="100" r="88"/><circle class="carc" cx="100" cy="100" r="88" pathLength="1000"/></svg></div>
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=d772587ffd"></script>
+<script type="module" src="app.js?v=52cc88648f"></script>
 </body></html>

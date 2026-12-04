@@ -319,9 +319,10 @@ f.addEventListener("submit", (e) => { e.preventDefault(); apply(true); });
 $("#save").onclick = () => apply(false);
 
 /* ---------- tabs ---------- */
-const TABS = { timers: { pane: "#tab-timers", title: "共享倒數計時" }, friend: { pane: "#tab-friend", title: "揪團打蘑菇" } };
+const TABS = { timers: { pane: "#tab-timers", title: "共享倒數計時" }, board: { pane: "#tab-board", title: "揪團列表" }, raid: { pane: "#tab-raid", title: "我要揪團" } };
 let curTab = "";
 function showTab(name) {
+  if (name === "friend") name = "raid"; // 舊連結
   if (!TABS[name]) name = "timers";
   if (name === curTab) return;
   curTab = name;
@@ -340,6 +341,6 @@ document.querySelectorAll(".tabbar [data-tab]").forEach((b) => (b.onclick = () =
 }));
 window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1) || ls.get("cd-tab") || "timers");
-const raidsUI = initRaids(db, auth, (t) => { $("#rMsg").textContent = t; });
+const raidsUI = initRaids(db, auth, (t) => { $("#rMsg").textContent = t; }, () => { history.replaceState(null, "", "#board"); showTab("board"); });
 
 setInterval(() => tick(false), 250);

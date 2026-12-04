@@ -9,11 +9,34 @@ const LANDING = new URL("f/", location.href.split("#")[0].split("?")[0]).href;
 const MINS = [10, 20, 30, 45, 60];
 const GRACE = 2 * 60000; // 結束後再顯示 2 分鐘
 
-export function initRaids(db, auth, note) {
+export function initRaids(db, auth, note, onPublished) {
   const raids = collection(db, "raids");
   const R = new Map(); // id -> { el, d, p }
   const st = { size: "", type: "", mins: 30 };
   let loaded = false, unsub = null;
+
+  /* ---------- 篩選與排序（記在這支手機上） ---------- */
+  const CAT = { event: "event", postcard: "postcard", red: "color", yellow: "color", blue: "color", purple: "color", white: "color",
+    gray: "color", pink: "color", ice: "color", fire: "element", water: "element", crystal: "element", electric: "element", poison: "element" };
+  const FS = { sort: [["new", "最新發佈"], ["old", "最早發佈"], ["soon", "快結束"]],
+    size: [["all", "全部"], ["giant", "巨大"], ["large", "大"], ["normal", "一般"], ["small", "小"]],
+    cat: [["all", "全部"], ["event", "當月活動"], ["postcard", "美片"], ["color", "顏色"], ["element", "元素"]] };
+  const fs = { sort: "new", size: "all", cat: "all" };
+  try { const s = JSON.parse(localStorage.getItem("raid-filter") || "null"); if (s) for (const k of Object.keys(fs)) if (FS[k].some(([v]) => v === s[k])) fs[k] = s[k]; } catch (e) {}
+  const fbox = { sort: "#fSort", size: "#fSize", cat: "#fCat" };
+  for (const [k, sel] of Object.entries(fbox)) for (const [v, label] of FS[k]) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "mchip"; b.dataset.k = k; b.dataset.v = v; b.textContent = label; $(sel).appendChild(b);
+  }
+  function syncFilters() {
+    document.querySelectorAll("#rFilters .mchip").forEach((b) => { const on = fs[b.dataset.k] === b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  }
+  $("#rFilters").addEventListener("click", (e) => {
+    const b = e.target.closest(".mchip"); if (!b) return;
+    fs[b.dataset.k] = b.dataset.v; syncFilters();
+    try { localStorage.setItem("raid-filter", JSON.stringify(fs)); } catch (e2) {}
+    render(true);
+  });
+  syncFilters();
 
   /* ---------- 表單 ---------- */
   const inp = $("#rInput"), nm = $("#rName"), nt = $("#rNote");
@@ -101,7 +124,8 @@ export function initRaids(db, auth, note) {
       await setDoc(doc(raids, auth.currentUser.uid), data);
       nt.value = ""; saveForm();
       note("揪團已發布！大家在列表上就看得到，記得回遊戲邀請加你好友的人。");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => note(""), 8000);
+      if (onPublished) onPublished();
     } catch (e) {
       console.error(e);
       err.textContent = e && e.code === "permission-denied" ? "發布失敗：內容不符合規則，請檢查好友碼和備註長度。" : "發布失敗，請檢查網路後再試一次。";
@@ -143,18 +167,23 @@ export function initRaids(db, auth, note) {
     p.join.href = gameLink(d.code, "");
     p.join.hidden = mine;
   }
-  function render() {
+  function render(force) {
     if (!loaded) return;
     const now = Date.now();
-    const list = [...R.values()].filter((r) => r.d.code && r.d.endAt + GRACE > now)
-      .sort((a, b) => (a.d.endAt <= now) - (b.d.endAt <= now) || b.d.createdAt - a.d.createdAt);
+    const all = [...R.values()].filter((r) => r.d.code && r.d.endAt + GRACE > now);
+    const match = (r) => (fs.size === "all" || r.d.size === fs.size) && (fs.cat === "all" || CAT[r.d.type] === fs.cat);
+    const cmp = { new: (a, b) => b.d.createdAt - a.d.createdAt, old: (a, b) => a.d.createdAt - b.d.createdAt, soon: (a, b) => a.d.endAt - b.d.endAt }[fs.sort];
+    const list = all.filter(match).sort((a, b) => (a.d.endAt <= now) - (b.d.endAt <= now) || cmp(a, b));
     const box = $("#rList");
     const ids = list.map((r) => r.id).join(",");
-    if (box.dataset.ids !== ids) { box.dataset.ids = ids; box.replaceChildren(...list.map((r) => r.el)); }
+    if (force || box.dataset.ids !== ids) { box.dataset.ids = ids; box.replaceChildren(...list.map((r) => r.el)); }
     for (const r of list) draw(r, now);
-    $("#rLoading").hidden = true; $("#rEmpty").hidden = list.length > 0;
-    const live = list.filter((r) => r.d.endAt > now).length;
-    $("#rCount").textContent = list.length ? live + " 團進行中" : "";
+    $("#rLoading").hidden = true;
+    $("#rEmpty").hidden = all.length > 0;
+    $("#rNoMatch").hidden = !(all.length > 0 && list.length === 0);
+    const live = all.filter((r) => r.d.endAt > now).length;
+    const shown = list.filter((r) => r.d.endAt > now).length;
+    $("#rCount").textContent = all.length ? (shown === live ? live + " 團進行中" : "顯示 " + shown + "／共 " + live + " 團") : "";
   }
   function subscribe() {
     if (unsub) return;
@@ -164,7 +193,7 @@ export function initRaids(db, auth, note) {
       for (const ds of snap.docs) { seen.add(ds.id); let r = R.get(ds.id); if (!r) { r = mk(ds.id); R.set(ds.id, r); } r.d = clean(ds.data()); }
       for (const id of [...R.keys()]) if (!seen.has(id)) R.delete(id);
       loaded = true; render();
-    }, (e) => { console.error(e); loaded = true; render(); $("#rEmpty").hidden = true; note("揪團列表同步中斷了，請重新整理頁面。"); });
+    }, (e) => { console.error(e); loaded = true; render(); $("#rEmpty").hidden = true; $("#rNoMatch").hidden = true; note("揪團列表同步中斷了，請重新整理頁面。"); });
   }
   setInterval(render, 1000);
   return { subscribe };

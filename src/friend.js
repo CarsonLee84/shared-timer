@@ -1,6 +1,6 @@
 // 加好友連結的落地頁（/f/）：顯示好友碼、揪打蘑菇資訊和「打開皮克敏」按鈕。
 import { $, findCode, findReferral, cleanName, cleanNote, cleanRef, gameLink, landingLink, pretty, copy, drawQR, inApp,
-  validSize, validType, mushLabel, mushColor, hhmm } from "./friend-core.js";
+  validSize, validType, mushLabel, mushColor, hhmm, TICKETS, validTicket } from "./friend-core.js";
 import { initAnalytics, pageView, track } from "./analytics.js";
 
 // 參數改放在 # 後面：網址列照樣可以複製分享，但使用統計自動抓網址時不會帶到好友碼、暱稱
@@ -68,7 +68,8 @@ if (!vCode) {
     tick(); setInterval(tick, 1000);
   } else if (size || type || end || note) {
     const label = mushLabel(size, type) || "蘑菇";
-    const kStars = parseInt(params.get("k") || "", 10), starTxt = kStars >= 1 && kStars <= 4 ? "・目前 " + kStars + " 星" : "";
+    const kStars = parseInt(params.get("k") || "", 10), tk = validTicket(params.get("q"));
+    const starTxt = (tk ? "・" + TICKETS[tk] : "") + (kStars >= 1 && kStars <= 4 ? "・目前 " + kStars + " 星" : "");
     $("#vMush").hidden = false;
     $("#vMush").style.borderColor = mushColor(type);
     $("#vDot").style.background = mushColor(type);

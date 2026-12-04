@@ -3,17 +3,19 @@
 import { collection, doc, onSnapshot, setDoc, deleteDoc, query, where, orderBy, limit } from "firebase/firestore";
 import { track } from "./analytics.js";
 import { $, SIZES, TYPE_GROUPS, mushLabel, mushColor, validSize, validType, findCode, findReferral, pretty, gameLink,
-  landingLink, cleanName, cleanNote, copy, hhmm, shareText } from "./friend-core.js";
+  landingLink, cleanName, cleanNote, copy, hhmm, shareText, TICKETS, validTicket } from "./friend-core.js";
 
 const LANDING = new URL("f/", location.href.split("#")[0].split("?")[0]).href;
 
 const MINS = [10, 20, 30, 45, 60];
+// 標題後面的補充：・要券・目前 2 星
+const extras = (stars, ticket) => (ticket ? "・" + TICKETS[ticket] : "") + (stars ? "・目前 " + stars + " 星" : "");
 const GRACE = 2 * 60000; // 結束後再顯示 2 分鐘
 
 export function initRaids(db, auth, note, onPublished) {
   const raids = collection(db, "raids");
   const R = new Map(); // id -> { el, d, p }
-  const st = { size: "", type: "", mins: 30, stars: 0 }; // stars：目前已幾星（選填，1–4，不記在手機上）
+  const st = { size: "", type: "", mins: 30, stars: 0, ticket: "" }; // stars：目前已幾星（選填，1–4，不記在手機上）
   let loaded = false, unsub = null, lastEnd = 0; // lastEnd：已發布揪團的結束時間，FB 貼文要跟它一致
 
   /* ---------- 篩選與排序（記在這支手機上） ---------- */
@@ -60,9 +62,10 @@ export function initRaids(db, auth, note, onPublished) {
   }
   for (const m of MINS) $("#rLeft").appendChild(chip(m + " 分", String(m), "mins"));
   for (let k = 1; k <= 4; k++) $("#rStars").appendChild(chip("★".repeat(k) + " " + k + " 星", String(k), "stars"));
+  for (const [k, label] of Object.entries(TICKETS)) $("#rTicket").appendChild(chip("🎫 " + label, k, "ticket"));
   function syncChips() {
     document.querySelectorAll("#rForm .mchip").forEach((b) => {
-      const on = (b.dataset.g === "size" && b.dataset.v === st.size) || (b.dataset.g === "type" && b.dataset.v === st.type) || (b.dataset.g === "mins" && b.dataset.v === String(st.mins)) || (b.dataset.g === "stars" && b.dataset.v === String(st.stars));
+      const on = (b.dataset.g === "size" && b.dataset.v === st.size) || (b.dataset.g === "type" && b.dataset.v === st.type) || (b.dataset.g === "mins" && b.dataset.v === String(st.mins)) || (b.dataset.g === "stars" && b.dataset.v === String(st.stars)) || (b.dataset.g === "ticket" && b.dataset.v === st.ticket);
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
     });
   }
@@ -72,6 +75,7 @@ export function initRaids(db, auth, note, onPublished) {
     if (b.dataset.g === "type") st.type = st.type === b.dataset.v ? "" : b.dataset.v;
     if (b.dataset.g === "mins") st.mins = +b.dataset.v;
     if (b.dataset.g === "stars") st.stars = st.stars === +b.dataset.v ? 0 : +b.dataset.v;
+    if (b.dataset.g === "ticket") st.ticket = st.ticket === b.dataset.v ? "" : b.dataset.v;
     syncChips(); saveForm(); $("#rFbOut").hidden = true; lastEnd = 0;
   });
   function saveForm() {
@@ -100,9 +104,9 @@ export function initRaids(db, auth, note, onPublished) {
     const code = check(); if (!code) return false;
     const ref = findReferral(inp.value), name = cleanName(nm.value), n = cleanNote(nt.value);
     const end = lastEnd || Date.now() + st.mins * 60000;
-    const land = landingLink(LANDING, { code, name, ref, size: st.size, type: st.type, end, note: n, stars: st.stars });
+    const land = landingLink(LANDING, { code, name, ref, size: st.size, type: st.type, end, note: n, stars: st.stars, ticket: st.ticket });
     const who = name ? " " + name + " " : "我";
-    $("#rPost").value = "🍄 揪打蘑菇：" + (mushLabel(st.size, st.type) || "蘑菇") + (st.stars ? "・目前 " + st.stars + " 星" : "") +
+    $("#rPost").value = "🍄 揪打蘑菇：" + (mushLabel(st.size, st.type) || "蘑菇") + extras(st.stars, st.ticket) +
       "\n⏰ 到 " + hhmm(end) + " 結束（還剩約 " + Math.max(1, Math.round((end - Date.now()) / 60000)) + " 分鐘）" + (n ? "\n📝 " + n : "") +
       "\n👉 手機點連結，直接打開皮克敏加" + who + "好友，加完我邀你進蘑菇：\n" + land + "\n（好友碼 " + pretty(code) + "）";
     $("#rFbOut").hidden = false;
@@ -124,10 +128,11 @@ export function initRaids(db, auth, note, onPublished) {
     const data = { code, name: cleanName(nm.value), size: st.size, type: st.type, note: cleanNote(nt.value),
       endAt, createdAt: now, expireAt: new Date(endAt + 60 * 60000) };
     if (st.stars) data.stars = st.stars;
+    if (st.ticket) data.ticket = st.ticket;
     const btn = $("#rSubmit"); btn.disabled = true; btn.textContent = "發布中…";
     try {
       await setDoc(doc(raids, auth.currentUser.uid), data);
-      saveForm(); lastEnd = endAt; track("raid_publish", { size: st.size || "none", mushroom: st.type || "none", minutes: st.mins, stars: st.stars });
+      saveForm(); lastEnd = endAt; track("raid_publish", { size: st.size || "none", mushroom: st.type || "none", minutes: st.mins, stars: st.stars, ticket: st.ticket || "none" });
       note("你的揪團已上架，記得回遊戲邀請加你好友的人。");
       setTimeout(() => note(""), 10000);
       fbPost(); // 同時產生 FB 貼文
@@ -143,11 +148,11 @@ export function initRaids(db, auth, note, onPublished) {
   function mk(id) {
     const el = $("#raidTpl").content.firstElementChild.cloneNode(true);
     const q = (s) => el.querySelector(s);
-    const r = { id, el, d: null, p: { dot: q(".rdot"), title: q(".rtitle"), mine: q(".rmine"), left: q(".rleft"), note: q(".rnote"), stars: q(".rstars"), who: q(".rwho"), join: q(".rjoin"), self: q(".rself"), cp: q(".rcopy"), del: q(".rdel") }, delArm: 0 };
+    const r = { id, el, d: null, p: { dot: q(".rdot"), title: q(".rtitle"), mine: q(".rmine"), left: q(".rleft"), note: q(".rnote"), stars: q(".rstars"), ticket: q(".rticket"), who: q(".rwho"), join: q(".rjoin"), self: q(".rself"), cp: q(".rcopy"), del: q(".rdel") }, delArm: 0 };
     r.p.cp.onclick = async () => {
       const d = r.d; if (!d) return;
-      const link = landingLink(LANDING, { code: d.code, name: d.name, ref: "", size: d.size, type: d.type, end: d.endAt, note: d.note, stars: d.stars });
-      const text = "🍄 揪打蘑菇：" + (mushLabel(d.size, d.type) || "蘑菇") + (d.stars ? "・目前 " + d.stars + " 星" : "") + "\n⏰ 到 " + hhmm(d.endAt) + " 結束" + (d.note ? "\n📝 " + d.note : "") +
+      const link = landingLink(LANDING, { code: d.code, name: d.name, ref: "", size: d.size, type: d.type, end: d.endAt, note: d.note, stars: d.stars, ticket: d.ticket });
+      const text = "🍄 揪打蘑菇：" + (mushLabel(d.size, d.type) || "蘑菇") + extras(d.stars, d.ticket) + "\n⏰ 到 " + hhmm(d.endAt) + " 結束" + (d.note ? "\n📝 " + d.note : "") +
         "\n👉 手機點連結，直接打開皮克敏加主揪好友：\n" + link;
       track("raid_share", { via: await shareText(text, r.p.cp) });
     };
@@ -168,7 +173,7 @@ export function initRaids(db, auth, note, onPublished) {
     return r;
   }
   function clean(d) {
-    return { code: findCode(d.code), name: cleanName(d.name), size: validSize(d.size), type: validType(d.type), note: cleanNote(d.note), stars: Number.isInteger(d.stars) && d.stars >= 1 && d.stars <= 4 ? d.stars : 0,
+    return { code: findCode(d.code), name: cleanName(d.name), size: validSize(d.size), type: validType(d.type), note: cleanNote(d.note), stars: Number.isInteger(d.stars) && d.stars >= 1 && d.stars <= 4 ? d.stars : 0, ticket: validTicket(d.ticket),
       endAt: typeof d.endAt === "number" ? d.endAt : 0, createdAt: typeof d.createdAt === "number" ? d.createdAt : 0 };
   }
   function draw(r, now) {
@@ -177,6 +182,7 @@ export function initRaids(db, auth, note, onPublished) {
     r.el.style.borderColor = mine ? "var(--red)" : "";
     p.title.textContent = mushLabel(d.size, d.type) || "蘑菇";
     p.stars.textContent = d.stars ? "★".repeat(d.stars) + " 目前 " + d.stars + " 星" : ""; p.stars.hidden = !d.stars;
+    p.ticket.textContent = d.ticket ? "🎫 " + TICKETS[d.ticket] : ""; p.ticket.hidden = !d.ticket;
     p.mine.hidden = !mine; p.del.hidden = !mine;
     if (r.delArm && now > r.delArm) { r.delArm = 0; p.del.textContent = "結束揪團"; p.del.classList.remove("warn"); }
     if (left > 0) {

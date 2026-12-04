@@ -55,8 +55,12 @@ export function landingLink(base, o) {
   if (o.end) u.searchParams.set("e", String(Math.floor(o.end / 1000)));
   if (o.note) u.searchParams.set("t", o.note);
   if (o.stars) u.searchParams.set("k", String(o.stars));
+  if (o.ticket) u.searchParams.set("q", o.ticket);
   return u.href;
 }
+// 要券／免券：need＝要券、free＝免券
+export const TICKETS = { need: "要券", free: "免券" };
+export const validTicket = (v) => (v === "need" || v === "free" ? v : "");
 export const cleanName = (s) => String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 20);
 export const cleanNote = (s) => String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 40);
 export const cleanRef = (s) => (/^[A-Za-z0-9]{4,20}$/.test(s || "") ? s : "");

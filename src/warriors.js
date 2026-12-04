@@ -57,7 +57,7 @@ export function initWarriors(db, auth, note, onPublished) {
   }
   $("#wForm").addEventListener("click", (e) => {
     const b = e.target.closest(".mchip"); if (!b) return;
-    if (b.dataset.g === "mega") st.mega = b.dataset.v === "1";
+    if (b.dataset.g === "mega") { const v = b.dataset.v === "1"; st.mega = st.mega === v ? null : v; } // 再點一次取消（選填）
     if (b.dataset.g === "mins") st.mins = +b.dataset.v;
     syncChips(); saveForm(); stale();
   });
@@ -80,7 +80,6 @@ export function initWarriors(db, auth, note, onPublished) {
     if (!code) { err.textContent = "請先貼上 12 位數的好友碼。"; inp.focus(); return null; }
     const power = cleanPower(pw.value);
     if (!power) { err.textContent = "請輸入目前戰力（數字，例如 3700）。"; pw.focus(); return null; }
-    if (st.mega === null) { err.textContent = "請選擇有沒有大聲公。"; return null; }
     return { code, power };
   }
   function fbPost() {

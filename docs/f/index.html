@@ -30,7 +30,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .tip{background:var(--warn);border-radius:14px;padding:12px 14px;font-size:14px;margin:12px 0 0}
 .tip b{font-weight:700}
 .tip a.big.alt{margin-top:10px;min-height:50px;font-size:17px;background:#e8551a}
-.tip a.big.alt + a.big.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+
 .qr{width:180px;margin:6px auto 0;background:#fff;border-radius:12px;padding:8px}
 .qr svg{display:block;width:100%;height:auto}
 .small{font-size:13px;color:var(--mute)}
@@ -82,10 +82,9 @@ footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
   <p class="who" id="vName">好友碼</p>
   <div class="code" id="vCode"></div>
   <div class="tip" id="vInApp" hidden>
-   <b>你是在 FB／LINE 裡打開的。</b>在這裡按一般連結，手機常常會跑去 App Store 而不是打開遊戲，請改用下面的方法：
-   <a class="big alt" id="vScheme" href="#">① 直接打開皮克敏加好友</a>
-   <a class="big alt" id="vExt" href="#">② 改用 Safari 打開這一頁</a>
-   <p class="small" style="margin:8px 0 0">都不行的話：點右上角「⋯」→「在外部瀏覽器開啟」，再按綠色按鈕。</p>
+   <b>你是在 FB／LINE 裡打開的。</b>在這裡直接按加好友，常常會跑去 App Store。請先按下面的按鈕換到瀏覽器，再按綠色按鈕加好友：
+   <a class="big alt" id="vExt" href="#">改用 Safari 打開這一頁</a>
+   <p class="small" style="margin:8px 0 0">沒反應的話：點右上角「⋯」→「在外部瀏覽器開啟」，再按綠色按鈕。</p>
   </div>
   <a class="big" id="vOpen" href="#">🌱 打開皮克敏加好友</a>
   <div class="row"><button id="vCopy" type="button">複製好友碼</button></div>
@@ -103,5 +102,5 @@ footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
 
 <footer>蘑菇達人・非官方玩家工具，與 Nintendo、Scopely 無關。<br>好友碼只存在連結本身，不會被儲存。本站用 Google Analytics 統計匿名的使用次數，不含好友碼與暱稱。</footer>
 </main>
-<script type="module" src="friend.js?v=951d9d6e14"></script>
+<script type="module" src="friend.js?v=ec6e7773bc"></script>
 </body></html>

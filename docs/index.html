@@ -36,6 +36,7 @@ button.on,button.warn{border-color:var(--red);color:var(--red-ink);font-weight:7
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:12px;border-bottom:1px solid var(--line)}
 .top h1{font-size:19px}
+.inapp{background:#fff3d6;color:#4a3b10;font-size:14px;padding-block:10px;border-bottom:1px solid #f2a93b}.inapp a{display:inline-block;margin-inline-start:6px;font-weight:700;color:#c2410c}
 .helpLink{margin-inline-start:auto;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
 .top h1 .sub{font-weight:500;color:var(--mute);font-size:16px}
 .top h1::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-inline-end:10px;vertical-align:1px}
@@ -164,6 +165,8 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <header class="top band"><h1>蘑菇達人<span id="tabTitle" class="sub">・蘑菇計時器</span></h1><a class="helpLink" href="help/">使用教學</a>
  <div class="tools"><button id="push" type="button" aria-pressed="false">鎖屏通知：…</button><button id="snd" type="button" aria-pressed="false">提示音：關</button><button id="fs" type="button">全螢幕</button></div></header>
 
+<div id="inAppBar" class="inapp band" hidden><b>你是在 FB／LINE 裡打開的。</b>在這裡加好友常會跑去 App Store、也收不到通知。<a id="inAppGo" href="#">改用 <span id="inAppBrowser">Safari</span> 打開 →</a></div>
+
 <main id="tab-timers">
  <section class="timers band" aria-label="計時器">
   <div id="gJoin" class="gjoin" hidden>
@@ -272,5 +275,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=cc3bae6bc5"></script>
+<script type="module" src="app.js?v=e1dc0dfff9"></script>
 </body></html>

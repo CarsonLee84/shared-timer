@@ -25,21 +25,19 @@ if (!vCode) {
   $("#vOpen").href = gameLink(vCode, ref);
   $("#vOpen").addEventListener("click", () => track("landing_add_friend", { method: "onelink", inapp: !!inApp, raid: !!(params.get("s") || params.get("m") || params.get("e")) }));
   $("#vCopy").onclick = (e) => { copy(vCode, e.currentTarget); track("landing_copy_code"); };
-  // FB／LINE 內建瀏覽器：官方 onelink 常被導去 App Store，提供直接開遊戲（URL scheme）與跳出到外部瀏覽器兩種方法
+  // FB／LINE 內建瀏覽器：官方 onelink 會被導去 App Store；iPhone 用 x-safari- 跳到 Safari（已實測可用），Android 用 intent 跳 Chrome
   const ua = navigator.userAgent;
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isAnd = /Android/i.test(ua);
   if (inApp || params.get("inapp") === "1") {
     const shareUrl = location.origin + location.pathname + "?" + rawQ.replace(/(^|&)inapp=1/, "");
     $("#vInApp").hidden = false;
-    $("#vScheme").href = "pikminbloom:///ADD_FRIEND?FRIEND_CODE=" + vCode + (ref ? "&REFERRAL_INVITE_CODE=" + ref : "");
     if (isAnd) {
       $("#vExt").href = "intent://" + shareUrl.replace(/^https:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end";
-      $("#vExt").textContent = "② 改用 Chrome 打開這一頁";
+      $("#vExt").textContent = "改用 Chrome 打開這一頁";
     } else {
       $("#vExt").href = "x-safari-" + shareUrl;
     }
-    $("#vScheme").addEventListener("click", () => track("landing_add_friend", { method: "scheme", inapp: true, os: isIOS ? "ios" : isAnd ? "android" : "other" }));
     $("#vExt").addEventListener("click", () => track("landing_open_external", { os: isIOS ? "ios" : isAnd ? "android" : "other" }));
   }
   drawQR($("#vQR"), location.href);

@@ -130,6 +130,17 @@ updSnd();
 
 /* ---------- push notifications (lock screen) ---------- */
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+// FB／LINE 內建瀏覽器：提示跳到 Safari／Chrome（加好友連結在內建瀏覽器會被導去 App Store）
+{
+  const inAppUA = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|Messenger/i.test(navigator.userAgent);
+  if (inAppUA) {
+    const isAnd = /Android/i.test(navigator.userAgent), here = location.href;
+    const go = document.getElementById("inAppGo");
+    if (isAnd) { go.href = "intent://" + here.replace(/^https:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end"; document.getElementById("inAppBrowser").textContent = "Chrome"; }
+    else go.href = "x-safari-" + here;
+    document.getElementById("inAppBar").hidden = false;
+  }
+}
 const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 let messaging = null, swReg = null;
 const pushReady = (async () => {

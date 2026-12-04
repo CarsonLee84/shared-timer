@@ -56,7 +56,8 @@ service cloud.firestore {
     }
 
     function validWarrior(d) {
-      return d.keys().hasOnly(['code', 'name', 'power', 'mega', 'endAt', 'createdAt', 'expireAt'])
+      return d.keys().hasOnly(['code', 'name', 'power', 'mega', 'endAt', 'createdAt', 'expireAt', 'ticket'])
+        && (!('ticket' in d) || d.ticket is bool)
         && d.code is string && d.code.matches('^[0-9]{12}$')
         && d.name is string && d.name.size() <= 20
         && d.power is int && d.power >= 1 && d.power <= 99999

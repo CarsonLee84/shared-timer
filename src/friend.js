@@ -44,13 +44,13 @@ if (!vCode) {
   let title = "點一下加皮克敏好友";
   const isWarrior = params.get("w") === "1";
   const pw = parseInt(params.get("p") || "", 10), power = isFinite(pw) && pw > 0 && pw <= 99999 ? pw : 0;
-  const mega = params.get("b") === "1";
+  const mega = params.get("b") === "1", canTicket = params.get("q") === "1";
   if (isWarrior) {
     // 要幫打蘑菇的人：主揪點進來看到戰力、大聲公、在線時間，加好友後邀請他
     $("#vMush").hidden = false;
     $("#vMush").style.borderColor = "#f2a93b";
     $("#vDot").style.background = "#f2a93b";
-    $("#vMushLabel").textContent = "⚔️ 我要幫打" + (power ? "・戰力 " + power.toLocaleString("en-US") : "") + (mega ? "・📣 有大聲公" : "");
+    $("#vMushLabel").textContent = "⚔️ 我要幫打" + (power ? "・戰力 " + power.toLocaleString("en-US") : "") + (canTicket ? "・🎫 可券入" : "") + (mega ? "・📣 有大聲公" : "");
     $("#vNote").textContent = "主揪加好友後，在遊戲裡邀請" + (name ? " " + name + " " : "他") + "進蘑菇吧！";
     $("#vOpen").textContent = "🌱 加好友，邀他打蘑菇";
     title = "幫打蘑菇";

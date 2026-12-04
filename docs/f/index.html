@@ -42,10 +42,19 @@ textarea{min-height:84px;resize:vertical}
 details{margin-top:12px}summary{cursor:pointer;color:var(--mute);font-size:14px}
 ol{padding-inline-start:1.3em;margin:8px 0 0}
 .mush{border-width:2px}.mtitle{font-weight:800;font-size:20px;margin:0;display:flex;align-items:center;gap:10px}.mtitle i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}.mleft{font:700 17px/1.4 inherit;margin:6px 0 0;color:var(--green2)}.mleft.over{color:var(--mute)}.mnote{margin:6px 0 0;color:var(--mute)}.mnote:empty{display:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}
+.topbar img{width:30px;height:30px;border-radius:8px}
+.topbar .home{font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;white-space:nowrap}
 footer{text-align:center;font-size:12px;color:var(--mute);margin-top:22px}
 [hidden]{display:none!important}
 </style></head><body>
 <main>
+<header class="topbar">
+ <a class="brand" href="../"><img src="../icon-192.png?v=4" alt="">蘑菇達人</a>
+ <a class="home" href="../">回到蘑菇達人 →</a>
+</header>
+
 
 <section id="make" hidden>
  <h1>做一個加好友連結</h1>

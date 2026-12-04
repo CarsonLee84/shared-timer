@@ -142,7 +142,7 @@ export function initRaids(db, auth, note, onPublished) {
     const q = (s) => el.querySelector(s);
     const r = { id, el, d: null, p: { dot: q(".rdot"), title: q(".rtitle"), mine: q(".rmine"), left: q(".rleft"), note: q(".rnote"), who: q(".rwho"), join: q(".rjoin"), self: q(".rself"), cp: q(".rcopy"), del: q(".rdel") }, delArm: 0 };
     r.p.cp.onclick = () => copy(r.d.code, r.p.cp);
-    r.p.join.addEventListener("click", () => track("raid_add_friend", { from: "button" }));
+    r.p.join.addEventListener("click", (e) => { if (e.isTrusted) track("raid_add_friend", { from: "button" }); });
     // 點卡片任何地方（按鈕以外）也會打開皮克敏加好友
     el.addEventListener("click", (e) => {
       if (e.target.closest("button, a") || !r.d || (auth.currentUser && r.id === auth.currentUser.uid)) return;

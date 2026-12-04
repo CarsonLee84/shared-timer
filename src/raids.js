@@ -147,7 +147,9 @@ export function initRaids(db, auth, note, onPublished) {
     el.addEventListener("click", (e) => {
       if (e.target.closest("button, a") || !r.d || (auth.currentUser && r.id === auth.currentUser.uid)) return;
       track("raid_add_friend", { from: "card" });
-      location.href = gameLink(r.d.code, "");
+      // 用「點連結」的方式開，跟綠色按鈕一樣（FB 內建瀏覽器對程式跳轉比較容易導去 App Store）
+      r.p.join.href = gameLink(r.d.code, "");
+      r.p.join.click();
     });
     r.p.del.onclick = async () => {
       const now = Date.now();

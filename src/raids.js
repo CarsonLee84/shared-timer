@@ -144,7 +144,7 @@ export function initRaids(db, auth, note, onPublished) {
     r.p.del.onclick = async () => {
       const now = Date.now();
       if (!r.delArm || now > r.delArm) { r.delArm = now + 3000; r.p.del.textContent = "確定結束？"; r.p.del.classList.add("warn"); return; }
-      try { await deleteDoc(doc(raids, id)); } catch (e) { note("結束失敗，請再試一次。"); }
+      try { await deleteDoc(doc(raids, id)); note(""); } catch (e) { note("結束失敗，請再試一次。"); }
     };
     return r;
   }

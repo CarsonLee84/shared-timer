@@ -47,7 +47,8 @@ if (!vCode) {
     };
     tick(); setInterval(tick, 1000);
   }
-  document.title = (name ? name + "｜" : "") + title;
+  // 標題不放暱稱：網頁標題會被瀏覽器記錄、也會進到使用統計
+  document.title = title + "｜蘑菇達人";
   pageView(size || type || end || note ? "加好友落地頁（揪團）" : "加好友落地頁");
 }
 

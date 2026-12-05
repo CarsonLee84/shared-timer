@@ -6,6 +6,7 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-ch
 import { firebaseConfig, vapidPublicKey, appCheckSiteKey } from "./firebase-config.js";
 import { initRaids } from "./raids.js";
 import { initWarriors } from "./warriors.js";
+import { initPicks } from "./picks.js";
 import { initAnalytics, pageView, track } from "./analytics.js";
 initAnalytics();
 
@@ -16,6 +17,7 @@ try {
 } catch (e) { console.warn("App Check", e); }
 const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
+const picksUI = initPicks(db);
 
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, "0");
@@ -376,6 +378,7 @@ onAuthStateChanged(auth, (user) => {
   initPush();
   raidsUI.subscribe();
   warriorsUI.subscribe();
+  picksUI.subscribe();
 });
 signInAnonymously(auth).catch((e) => { console.error(e); note("登入失敗，請重新整理頁面。"); });
 
@@ -439,6 +442,7 @@ let boardMode = ls.get("board-mode") === "warriors" ? "warriors" : "raids";
 function syncBoardListeners() {
   if (raidsUI) raidsUI.setActive(curTab === "board" && boardMode === "raids");
   if (warriorsUI) warriorsUI.setActive(curTab === "board" && boardMode === "warriors");
+  picksUI.setActive(curTab === "board");
 }
 function setBoardMode(m) {
   boardMode = m === "warriors" ? "warriors" : "raids";

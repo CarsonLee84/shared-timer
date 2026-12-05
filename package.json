@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/app.js --bundle --minify --format=esm --target=es2020,safari16 --outfile=docs/app.js && esbuild src/sw.js --bundle --minify --format=iife --target=es2020,safari16 --outfile=docs/sw.js && esbuild src/friend.js --bundle --minify --format=esm --target=es2020,safari15 --outfile=docs/f/friend.js && node scripts/stamp.mjs"
+    "build": "esbuild src/app.js --bundle --minify --format=esm --target=es2020,safari16 --outfile=docs/app.js && esbuild src/sw.js --bundle --minify --format=iife --target=es2020,safari16 --outfile=docs/sw.js && esbuild src/friend.js --bundle --minify --format=esm --target=es2020,safari15 --outfile=docs/f/friend.js && esbuild src/admin.js --bundle --minify --format=esm --target=es2020 --outfile=docs/admin/admin.js && node scripts/stamp.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

@@ -50,7 +50,6 @@ function card(kind, d, now) {
   join.href = gameLink(d.code, "");
   join.addEventListener("click", (e) => { if (e.isTrusted) track("pick_add_friend", { kind, from: "button" }); });
   btns.append(join);
-  if (d.url) { const o = el("a", "rcopy porig", "FB 原文"); o.href = d.url; o.target = "_blank"; o.rel = "noopener"; btns.append(o); }
   c.append(btns);
   c.addEventListener("click", (e) => {
     if (e.target.closest("button, a")) return;

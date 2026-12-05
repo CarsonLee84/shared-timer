@@ -1,11 +1,10 @@
-// 📌 FB 社團精選：排程每 30 分鐘從 FB 皮克敏台灣討論區挑出好的蘑菇與幫打手，寫進 picks/latest。
+// 📌 FB 社團精選：排程每 30 分鐘（只挑當下 10 分鐘內的貼文）從 FB 皮克敏台灣討論區挑出好的蘑菇與幫打手，寫進 picks/latest。
 // 這裡只負責顯示；只有管理員的瀏覽器能寫入（見 firestore.rules）。
 import { doc, onSnapshot } from "firebase/firestore";
 import { track } from "./analytics.js";
 import { $, mushLabel, mushColor, validSize, validType, findCode, pretty, gameLink, hhmm, TICKETS, validTicket } from "./friend-core.js";
 
-const RAID_FRESH = 30 * 60000;   // 揪團原文發出後顯示 30 分鐘
-const HELPER_FRESH = 30 * 60000; // 幫打留言後顯示 30 分鐘
+const SHOW_FOR = 30 * 60000; // 寫進蘑菇達人（pickedAt）後顯示 30 分鐘
 const POST_RE = /^https:\/\/www\.facebook\.com\/groups\/405727347718435\/posts\/\d+\/?(\?comment_id=\d+)?$/;
 const txt = (s, n) => String(s || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const num = (v) => (typeof v === "number" && isFinite(v) ? v : 0);
@@ -14,13 +13,13 @@ function cleanRaid(r) {
   const code = findCode(r && r.code);
   if (!code) return null;
   return { code, size: validSize(r.size), type: validType(r.type), stars: Number.isInteger(r.stars) && r.stars >= 1 && r.stars <= 4 ? r.stars : 0,
-    ticket: validTicket(r.ticket), note: txt(r.note, 80), postedAt: num(r.postedAt), url: POST_RE.test(r.url || "") ? r.url : "" };
+    ticket: validTicket(r.ticket), note: txt(r.note, 80), postedAt: num(r.postedAt), pickedAt: num(r.pickedAt) || num(r.postedAt), url: POST_RE.test(r.url || "") ? r.url : "" };
 }
 function cleanHelper(h) {
   const code = findCode(h && h.code);
   if (!code) return null;
   const power = Number.isInteger(h.power) && h.power > 0 && h.power < 100000 ? h.power : 0;
-  return { code, power, ticket: h.ticket === true, free: h.free === true, note: txt(h.note, 60), postedAt: num(h.postedAt), url: POST_RE.test(h.url || "") ? h.url : "" };
+  return { code, power, ticket: h.ticket === true, free: h.free === true, note: txt(h.note, 60), postedAt: num(h.postedAt), pickedAt: num(h.pickedAt) || num(h.postedAt), url: POST_RE.test(h.url || "") ? h.url : "" };
 }
 function ago(ms, now) {
   const m = Math.max(0, Math.round((now - ms) / 60000));
@@ -65,8 +64,8 @@ export function initPicks(db) {
   let data = null, unsub = null, authed = false, active = false, lastKey = "";
   function render(force) {
     const now = Date.now();
-    const raids = data ? (data.raids || []).map(cleanRaid).filter((r) => r && now - r.postedAt < RAID_FRESH).slice(0, 2) : [];
-    const helpers = data ? (data.helpers || []).map(cleanHelper).filter((h) => h && now - h.postedAt < HELPER_FRESH).slice(0, 2) : [];
+    const raids = data ? (data.raids || []).map(cleanRaid).filter((r) => r && now - r.pickedAt < SHOW_FOR).slice(0, 2) : [];
+    const helpers = data ? (data.helpers || []).map(cleanHelper).filter((h) => h && now - h.pickedAt < SHOW_FOR).slice(0, 2) : [];
     const key = JSON.stringify([raids, helpers, Math.floor(now / 60000)]);
     if (!force && key === lastKey) return;
     lastKey = key;

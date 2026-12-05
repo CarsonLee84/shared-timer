@@ -13,8 +13,8 @@
 == 步驟 1：讀社團最新貼文 ==
 1. 用 let tab = await browser.tabs.create(...) 開新分頁：https://www.facebook.com/groups/405727347718435?sorting_setting=CHRONOLOGICAL （依「New posts」新到舊）。等 2.5 秒。
 2. 在 browser_repl 中定義下面兩個函式（原樣貼上），然後執行：
-   globalThis.S = {}; await scanFeed(tab.page, S, 40, 45);
-   若 S.done 不是 true 且 S.out 還不到 40 筆，再呼叫一次 await scanFeed(tab.page, S, 40, 45)（每次呼叫最多跑約 38 秒，會從上次停下的地方繼續），最多 3 次。
+   globalThis.S = {}; await scanFeed(tab.page, S, 40, 20);
+   若 S.done 不是 true 且 S.out 還不到 40 筆，再呼叫一次 await scanFeed(tab.page, S, 40, 20)（每次呼叫最多跑約 38 秒，會從上次停下的地方繼續），最多 3 次。
 3. 把 S.out 用 console.log(JSON.stringify(...)) 逐筆印出來閱讀。每筆有 author、postId、time（例如 "Saturday 5 December 2026 at 11:16"，是台北時間）、text（貼文本文）、comments（留言，每則 text 裡含留言時間與內容）。
 
 ```js
@@ -82,12 +82,12 @@ globalThis.scanFeed = async function (page, st, maxPosts = 30, maxAgeMin = 90) {
 【優質蘑菇】最多 2 團，只看「貼文本文」（不是留言）：
 - 必須是巨大蘑菇（巨菇、巨大、巨蘑菇、巨免等）。「大水」「大冰藍」這類是「大」不是巨大，不算。
 - 必須是主揪在找人打（不是「求邀」「求免券巨菇」「尋求幫忙」這類想加入別人蘑菇的貼文），而且本文裡有主揪自己的好友碼。
-- 只取 30 分鐘內發的貼文（網站只顯示發文後 30 分鐘內的精選）。
+- 只取「現在往前 10 分鐘內」發的貼文（網站從寫入時起顯示 30 分鐘）。
 - 第一優先：免券（免券/免卷/免劵/巨免）＋有主揪好友碼；不夠 2 團時，用「巨大＋有主揪好友碼」補，各組內新的優先。同一個好友碼只取最新一篇。
 - 欄位：code（12 位數字字串）；size 固定 "giant"；type：活動→"event"，美片/明信片→"postcard"，紅 red、黃 yellow、藍 blue、紫 purple、白 white、灰或岩石 gray、粉紅或羽翅 pink、冰藍 ice、火 fire、水 water、水晶 crystal、電 electric、毒 poison，看不出來就 ""；stars：「目前 N 星」「N星巨菇」= N，「衝四星」= 3、「衝三星」= 2（若同時寫「二星衝四星」取目前的 2），沒寫就不放這個欄位；ticket：免券→"free"，券入/需券/入券→"need"，沒寫就不放；note：用你的話寫 40 字內的重點（例如「目前二星，券入可邀，ID 自加」），不要放任何人名；postedAt：貼文時間的毫秒數（new Date('5 December 2026 11:16').getTime()，瀏覽器在台北時區）；url："https://www.facebook.com/groups/405727347718435/posts/" + postId + "/"（沒有 postId 的貼文不要選）。
 
 【優質幫打手】最多 2 位，來源有兩種：(a) 想加入蘑菇的貼文（求邀、求免券巨菇、尋求幫忙），本文有自己的好友碼和戰力；(b) 揪團貼文底下的留言，留言裡有留言者自己的好友碼和戰力。
-- 戰力必須 ≥ 4000（「5300+」「戰力5000」「5.3k」都算；沒寫戰力不選）。只取 30 分鐘內的貼文或留言。
+- 戰力必須 ≥ 4000（「5300+」「戰力5000」「5.3k」都算；沒寫戰力不選）。只取「現在往前 10 分鐘內」的貼文或留言。
 - 留言寫「主戰不在」「主力不在」之類的不選。主揪自己的好友碼不算幫打手。
 - 券入幫打手：留言在需券/券入的揪團底下，或自己寫「可券入」「券入」。免券幫打手：留言在免券揪團底下，或寫「排免券」「求免券」。
 - 第一優先：戰力 ≥ 4000 的券入幫打手；不夠 2 位時用戰力 ≥ 4000 的免券幫打手補。各組內新的優先；同一個好友碼只取一次。

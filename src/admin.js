@@ -21,9 +21,10 @@ const isCode = (c) => /^\d{12}$/.test(String(c || "").replace(/\D/g, ""));
 // writePicks({ raids?: [...], helpers?: [...] })：只更新有給的那一類；沒給就保留上一次的。
 window.writePicks = async (p) => {
   await ready;
-  const patch = { scannedAt: Date.now() };
-  if (Array.isArray(p.raids)) patch.raids = p.raids.filter((r) => isCode(r.code)).slice(0, 2).map((r) => ({ ...r, code: String(r.code).replace(/\D/g, "") }));
-  if (Array.isArray(p.helpers)) patch.helpers = p.helpers.filter((h) => isCode(h.code)).slice(0, 2).map((h) => ({ ...h, code: String(h.code).replace(/\D/g, "") }));
+  const now = Date.now();
+  const patch = { scannedAt: now };
+  if (Array.isArray(p.raids)) patch.raids = p.raids.filter((r) => isCode(r.code)).slice(0, 2).map((r) => ({ ...r, code: String(r.code).replace(/\D/g, ""), pickedAt: now }));
+  if (Array.isArray(p.helpers)) patch.helpers = p.helpers.filter((h) => isCode(h.code)).slice(0, 2).map((h) => ({ ...h, code: String(h.code).replace(/\D/g, ""), pickedAt: now }));
   await setDoc(ref, patch, { merge: true });
   return JSON.stringify({ ok: true, raids: (patch.raids || []).length, helpers: (patch.helpers || []).length });
 };

@@ -434,7 +434,7 @@ f.addEventListener("submit", (e) => { e.preventDefault(); apply(true); });
 
 /* ---------- tabs ---------- */
 const TABS = { timers: { pane: "#tab-timers", title: "蘑菇計時器" }, board: { pane: "#tab-board", title: "揪團列表" }, raid: { pane: "#tab-raid", title: "我要揪團" }, join: { pane: "#tab-join", title: "我要幫打" } };
-// 揪團列表裡的兩種清單：蘑菇列表（揪團）／戰士列表（要幫打的人）
+// 揪團列表裡的兩種清單：蘑菇列表（揪團）／幫打列表（要幫打的人）
 let boardMode = ls.get("board-mode") === "warriors" ? "warriors" : "raids";
 function syncBoardListeners() {
   if (raidsUI) raidsUI.setActive(curTab === "board" && boardMode === "raids");
@@ -448,7 +448,7 @@ function setBoardMode(m) {
   document.querySelectorAll(".bseg [data-bm]").forEach((b) => { const on = b.dataset.bm === boardMode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   syncBoardListeners();
 }
-document.querySelectorAll(".bseg [data-bm]").forEach((b) => (b.onclick = () => { setBoardMode(b.dataset.bm); pageView("蘑菇達人・" + (boardMode === "warriors" ? "戰士列表" : "蘑菇列表"), "board-" + boardMode); }));
+document.querySelectorAll(".bseg [data-bm]").forEach((b) => (b.onclick = () => { setBoardMode(b.dataset.bm); pageView("蘑菇達人・" + (boardMode === "warriors" ? "幫打列表" : "蘑菇列表"), "board-" + boardMode); }));
 let curTab = "";
 function showTab(name) {
   if (name === "friend") name = "raid"; // 舊連結

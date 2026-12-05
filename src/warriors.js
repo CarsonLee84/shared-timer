@@ -1,4 +1,4 @@
-// 蘑菇戰士：想幫人打蘑菇的人登記（好友碼、戰力、有沒有大聲公、在線多久），主揪在「戰士列表」看到後加好友、邀請進蘑菇。
+// 蘑菇戰士：想幫人打蘑菇的人登記（好友碼、戰力、有沒有大聲公、在線多久），主揪在「幫打列表」看到後加好友、邀請進蘑菇。
 // 每個裝置（匿名帳號）同時只有一則幫打登記：文件 ID = 使用者 uid，再報一次會覆蓋。
 import { collection, doc, onSnapshot, setDoc, deleteDoc, query, where, orderBy, limit } from "firebase/firestore";
 import { track } from "./analytics.js";
@@ -123,7 +123,7 @@ export function initWarriors(db, auth, note, onPublished) {
   };
   syncChips(); showCode();
 
-  /* ---------- 戰士列表：排序與篩選 ---------- */
+  /* ---------- 幫打列表：排序與篩選 ---------- */
   const FS = { sort: [["new", "最新登記"], ["soon", "快下線"], ["power", "戰力高"]], mega: [["all", "全部"], ["yes", "有大聲公"]] };
   const fs = { sort: "new", mega: "all" };
   try { const s = JSON.parse(localStorage.getItem("warrior-filter") || "null"); if (s) for (const k of Object.keys(fs)) if (FS[k].some(([v]) => v === s[k])) fs[k] = s[k]; } catch (e) {}
@@ -205,7 +205,7 @@ export function initWarriors(db, auth, note, onPublished) {
     const shown = list.filter((r) => r.d.endAt > now).length;
     $("#wCount").textContent = all.length ? (shown === live ? live + " 位在線" : "顯示 " + shown + "／共 " + live + " 位") : "";
   }
-  // 只在看「戰士列表」而且畫面在前景時才即時監聽
+  // 只在看「幫打列表」而且畫面在前景時才即時監聽
   let authed = false, active = false;
   function sync() {
     const want = authed && active && document.visibilityState === "visible";
@@ -221,7 +221,7 @@ export function initWarriors(db, auth, note, onPublished) {
       for (const ds of snap.docs) { seen.add(ds.id); let r = W.get(ds.id); if (!r) { r = mk(ds.id); W.set(ds.id, r); } r.d = clean(ds.data()); }
       for (const id of [...W.keys()]) if (!seen.has(id)) W.delete(id);
       loaded = true; render();
-    }, (e) => { console.error(e); loaded = true; render(); $("#wEmpty").hidden = true; $("#wNoMatch").hidden = true; note("戰士列表同步中斷了，請重新整理頁面。"); });
+    }, (e) => { console.error(e); loaded = true; render(); $("#wEmpty").hidden = true; $("#wNoMatch").hidden = true; note("幫打列表同步中斷了，請重新整理頁面。"); });
   }
   setInterval(() => { if (active) render(); }, 1000);
   return {

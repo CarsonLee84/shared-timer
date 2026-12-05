@@ -130,6 +130,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 .bseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid var(--line);border-radius:999px;margin:0 0 14px;background:var(--field)}
 .bseg button{min-height:42px;border:0;background:transparent;font-weight:700;color:var(--mute)}
 .bseg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chks{display:flex;flex-wrap:wrap;gap:8px 22px}.chks .chk{margin:4px 0 0}
 .chk{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:16px;font-weight:600;cursor:pointer}
 .chk input{width:22px;height:22px;min-height:0;accent-color:var(--red);margin:0;flex:none}
 .wmega{font-size:12px;font-weight:700;color:#8a4b00;background:#ffe9b8;border-radius:999px;padding:2px 8px;white-space:nowrap}
@@ -295,7 +296,8 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <input id="wName" maxlength="20" placeholder="例如：南港陳小美" autocomplete="off">
    <label for="wPower" class="mlab" style="display:block">目前戰力</label>
    <input id="wPower" inputmode="numeric" maxlength="6" placeholder="例如：3700" autocomplete="off">
-   <label class="chk"><input type="checkbox" id="wTicket"> 🎫 可券入（選填，願意用券加入蘑菇）</label>
+   <p class="mlab">用券（選填，可複選）</p>
+   <div class="chks"><label class="chk"><input type="checkbox" id="wFree"> 🆓 免券優先</label><label class="chk"><input type="checkbox" id="wTicket"> 🎫 可券入</label></div>
    <p class="mlab">有沒有大聲公（選填）</p><div class="mchips" id="wMega"></div>
    <p class="mlab">在線打蘑菇多久（預設 15 分）</p><div class="mchips" id="wLeft"></div>
    <p class="err" id="wErr"></p>
@@ -315,7 +317,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <p class="rleft"></p><p class="rnote"></p><p class="rwho"></p>
 <div class="rbtns"><a class="rjoin" href="#">🌱 打開皮克敏加好友</a><span class="rself" hidden>這是你的揪團，其他玩家會在這裡看到「加好友」按鈕。</span><button class="rcopy" type="button">分享</button><button class="rdel" type="button" hidden>結束揪團</button></div></article></template>
 
-<template id="warriorTpl"><article class="rcard wcard"><div class="rhead"><h3 class="rtitle"></h3><span class="wmega wticket" hidden>🎫 可券入</span><span class="wmega" hidden>📣 大聲公</span><span class="rmine" hidden>你的幫打</span></div>
+<template id="warriorTpl"><article class="rcard wcard"><div class="rhead"><h3 class="rtitle"></h3><span class="wmega wfree" hidden>🆓 免券優先</span><span class="wmega wticket" hidden>🎫 可券入</span><span class="wmega" hidden>📣 大聲公</span><span class="rmine" hidden>你的幫打</span></div>
 <p class="rleft"></p><p class="rwho"></p>
 <div class="rbtns"><a class="rjoin" href="#">🌱 加好友，邀他打蘑菇</a><span class="rself" hidden>這是你的幫打登記，主揪會在這裡看到「加好友」按鈕。</span><button class="rcopy" type="button">分享</button><button class="rdel" type="button" hidden>取消幫打</button></div></article></template>
 
@@ -330,5 +332,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=c1441cc579"></script>
+<script type="module" src="app.js?v=71999c1a81"></script>
 </body></html>

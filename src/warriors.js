@@ -149,7 +149,7 @@ export function initWarriors(db, auth, note, onPublished) {
       const d = r.d; if (!d) return;
       const link = warriorLink({ code: d.code, name: d.name, power: d.power, mega: d.mega, end: d.endAt, ticket: d.ticket, free: d.freeFirst });
       const text = "⚔️ 有人要幫打蘑菇！戰力 " + fmtPower(d.power) + (d.freeFirst ? "・免券優先 🆓" : "") + (d.ticket ? "・可券入 🎫" : "") + (d.mega ? "・有大聲公 📣" : "") + "\n⏰ 到 " + hhmm(d.endAt) + " 前都在線" +
-        "\n👉 主揪點連結，直接打開皮克敏加他好友，加完邀他進蘑菇：\n" + link;
+        "\n👉 主揪點連結，直接打開皮克敏加他好友，加完邀他進蘑菇：\n" + link + "\n（好友碼 " + pretty(d.code) + "）";
       track("warrior_share", { via: await shareText(text, r.p.cp) });
     };
     r.p.join.addEventListener("click", (e) => { if (e.isTrusted) track("warrior_add_friend", { from: "button" }); });

@@ -153,7 +153,7 @@ export function initRaids(db, auth, note, onPublished) {
       const d = r.d; if (!d) return;
       const link = landingLink(LANDING, { code: d.code, name: d.name, ref: "", size: d.size, type: d.type, end: d.endAt, note: d.note, stars: d.stars, ticket: d.ticket });
       const text = "🍄 揪打蘑菇：" + (mushLabel(d.size, d.type) || "蘑菇") + extras(d.stars, d.ticket) + "\n⏰ 到 " + hhmm(d.endAt) + " 結束" + (d.note ? "\n📝 " + d.note : "") +
-        "\n👉 手機點連結，直接打開皮克敏加主揪好友：\n" + link;
+        "\n👉 手機點連結，直接打開皮克敏加主揪好友：\n" + link + "\n（好友碼 " + pretty(d.code) + "）";
       track("raid_share", { via: await shareText(text, r.p.cp) });
     };
     r.p.join.addEventListener("click", (e) => { if (e.isTrusted) track("raid_add_friend", { from: "button" }); });

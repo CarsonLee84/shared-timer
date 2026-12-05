@@ -25,6 +25,7 @@ export function warriorLink(o) {
   u.searchParams.set("b", o.mega ? "1" : "0");
   if (o.end) u.searchParams.set("e", String(Math.floor(o.end / 1000)));
   if (o.ticket) u.searchParams.set("q", "1");
+  if (o.free) u.searchParams.set("f", "1");
   return u.toString();
 }
 
@@ -35,10 +36,10 @@ export function initWarriors(db, auth, note, onPublished) {
   let loaded = false, unsub = null, lastEnd = 0;
 
   /* ---------- 表單 ---------- */
-  const inp = $("#wInput"), nm = $("#wName"), pw = $("#wPower"), tk = $("#wTicket");
+  const inp = $("#wInput"), nm = $("#wName"), pw = $("#wPower"), tk = $("#wTicket"), fr = $("#wFree");
   try {
     const s = JSON.parse(localStorage.getItem("warrior-form") || "null");
-    if (s) { inp.value = s.c || ""; nm.value = s.n || ""; pw.value = s.p || ""; if (typeof s.m === "boolean") st.mega = s.m; tk.checked = s.t === true; }
+    if (s) { inp.value = s.c || ""; nm.value = s.n || ""; pw.value = s.p || ""; if (typeof s.m === "boolean") st.mega = s.m; tk.checked = s.t === true; fr.checked = s.f === true; }
   } catch (e) {}
   const chip = (label, val, group) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "mchip"; b.dataset.v = val; b.dataset.g = group; b.textContent = label; return b;
@@ -53,7 +54,7 @@ export function initWarriors(db, auth, note, onPublished) {
   }
   const stale = () => { $("#wFbOut").hidden = true; lastEnd = 0; };
   function saveForm() {
-    try { localStorage.setItem("warrior-form", JSON.stringify({ c: inp.value.trim().slice(0, 400), n: cleanName(nm.value), p: pw.value.trim().slice(0, 8), m: st.mega, t: tk.checked })); } catch (e) {}
+    try { localStorage.setItem("warrior-form", JSON.stringify({ c: inp.value.trim().slice(0, 400), n: cleanName(nm.value), p: pw.value.trim().slice(0, 8), m: st.mega, t: tk.checked, f: fr.checked })); } catch (e) {}
   }
   $("#wForm").addEventListener("click", (e) => {
     const b = e.target.closest(".mchip"); if (!b) return;
@@ -70,6 +71,7 @@ export function initWarriors(db, auth, note, onPublished) {
   nm.addEventListener("input", () => { saveForm(); stale(); });
   pw.addEventListener("input", () => { saveForm(); stale(); });
   tk.addEventListener("change", () => { saveForm(); stale(); });
+  fr.addEventListener("change", () => { saveForm(); stale(); });
   $("#wPaste").onclick = async () => {
     try { const t = await navigator.clipboard.readText(); if (t) { inp.value = t; showCode(); saveForm(); stale(); } }
     catch (e) { inp.focus(); $("#wErr").textContent = "瀏覽器不允許直接讀取剪貼簿，請長按輸入框貼上。"; }
@@ -86,8 +88,8 @@ export function initWarriors(db, auth, note, onPublished) {
     const ok = check(); if (!ok) return false;
     const name = cleanName(nm.value);
     const end = lastEnd || Date.now() + st.mins * 60000;
-    const link = warriorLink({ code: ok.code, name, power: ok.power, mega: st.mega, end, ticket: tk.checked });
-    $("#wPost").value = "⚔️ 我要幫打蘑菇！戰力 " + fmtPower(ok.power) + (tk.checked ? "・可券入 🎫" : "") + (st.mega ? "・有大聲公 📣" : "") +
+    const link = warriorLink({ code: ok.code, name, power: ok.power, mega: st.mega, end, ticket: tk.checked, free: fr.checked });
+    $("#wPost").value = "⚔️ 我要幫打蘑菇！戰力 " + fmtPower(ok.power) + (fr.checked ? "・免券優先 🆓" : "") + (tk.checked ? "・可券入 🎫" : "") + (st.mega ? "・有大聲公 📣" : "") +
       "\n⏰ 到 " + hhmm(end) + " 前都在線（還有約 " + Math.max(1, Math.round((end - Date.now()) / 60000)) + " 分鐘）" +
       "\n👉 主揪點連結，直接打開皮克敏加" + (name ? " " + name + " " : "我") + "好友，加完邀我進蘑菇：\n" + link +
       "\n（好友碼 " + pretty(ok.code) + "）";
@@ -106,12 +108,12 @@ export function initWarriors(db, auth, note, onPublished) {
     const err = $("#wErr");
     if (!auth.currentUser) { err.textContent = "還在連線中，請稍等一下再按。"; return; }
     const now = Date.now(), endAt = now + st.mins * 60000;
-    const data = { code: ok.code, name: cleanName(nm.value), power: ok.power, mega: st.mega === true, ticket: tk.checked === true, endAt, createdAt: now, expireAt: new Date(endAt + 60 * 60000) };
+    const data = { code: ok.code, name: cleanName(nm.value), power: ok.power, mega: st.mega === true, ticket: tk.checked === true, freeFirst: fr.checked === true, endAt, createdAt: now, expireAt: new Date(endAt + 60 * 60000) };
     const btn = $("#wSubmit"); btn.disabled = true; btn.textContent = "登記中…";
     try {
       await setDoc(doc(col, auth.currentUser.uid), data);
       saveForm(); lastEnd = endAt;
-      track("warrior_publish", { minutes: st.mins, mega: st.mega === true, ticket: tk.checked === true });
+      track("warrior_publish", { minutes: st.mins, mega: st.mega === true, ticket: tk.checked === true, free_first: fr.checked === true });
       fbPost();
       $("#wFbOut").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (e) {
@@ -142,11 +144,11 @@ export function initWarriors(db, auth, note, onPublished) {
   function mk(id) {
     const el = $("#warriorTpl").content.firstElementChild.cloneNode(true);
     const q = (s) => el.querySelector(s);
-    const r = { id, el, d: null, p: { title: q(".rtitle"), ticket: q(".wticket"), mega: q(".wmega:not(.wticket)"), mine: q(".rmine"), left: q(".rleft"), who: q(".rwho"), join: q(".rjoin"), self: q(".rself"), cp: q(".rcopy"), del: q(".rdel") }, delArm: 0 };
+    const r = { id, el, d: null, p: { title: q(".rtitle"), ticket: q(".wticket"), free: q(".wfree"), mega: q(".wmega:not(.wticket):not(.wfree)"), mine: q(".rmine"), left: q(".rleft"), who: q(".rwho"), join: q(".rjoin"), self: q(".rself"), cp: q(".rcopy"), del: q(".rdel") }, delArm: 0 };
     r.p.cp.onclick = async () => {
       const d = r.d; if (!d) return;
-      const link = warriorLink({ code: d.code, name: d.name, power: d.power, mega: d.mega, end: d.endAt, ticket: d.ticket });
-      const text = "⚔️ 有人要幫打蘑菇！戰力 " + fmtPower(d.power) + (d.ticket ? "・可券入 🎫" : "") + (d.mega ? "・有大聲公 📣" : "") + "\n⏰ 到 " + hhmm(d.endAt) + " 前都在線" +
+      const link = warriorLink({ code: d.code, name: d.name, power: d.power, mega: d.mega, end: d.endAt, ticket: d.ticket, free: d.freeFirst });
+      const text = "⚔️ 有人要幫打蘑菇！戰力 " + fmtPower(d.power) + (d.freeFirst ? "・免券優先 🆓" : "") + (d.ticket ? "・可券入 🎫" : "") + (d.mega ? "・有大聲公 📣" : "") + "\n⏰ 到 " + hhmm(d.endAt) + " 前都在線" +
         "\n👉 主揪點連結，直接打開皮克敏加他好友，加完邀他進蘑菇：\n" + link;
       track("warrior_share", { via: await shareText(text, r.p.cp) });
     };
@@ -165,14 +167,14 @@ export function initWarriors(db, auth, note, onPublished) {
     return r;
   }
   function clean(d) {
-    return { code: findCode(d.code), name: cleanName(d.name), power: cleanPower(d.power), mega: d.mega === true, ticket: d.ticket === true,
+    return { code: findCode(d.code), name: cleanName(d.name), power: cleanPower(d.power), mega: d.mega === true, ticket: d.ticket === true, freeFirst: d.freeFirst === true,
       endAt: typeof d.endAt === "number" ? d.endAt : 0, createdAt: typeof d.createdAt === "number" ? d.createdAt : 0 };
   }
   function draw(r, now) {
     const d = r.d, p = r.p, left = d.endAt - now, mine = auth.currentUser && r.id === auth.currentUser.uid;
     r.el.style.borderColor = mine ? "var(--red)" : "";
     p.title.textContent = "⚔️ 戰力 " + (d.power ? fmtPower(d.power) : "—");
-    p.mega.hidden = !d.mega; p.ticket.hidden = !d.ticket;
+    p.mega.hidden = !d.mega; p.ticket.hidden = !d.ticket; p.free.hidden = !d.freeFirst;
     p.mine.hidden = !mine; p.del.hidden = !mine;
     if (r.delArm && now > r.delArm) { r.delArm = 0; p.del.textContent = "取消幫打"; p.del.classList.remove("warn"); }
     if (left > 0) {

@@ -134,6 +134,12 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 .chk{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:16px;font-weight:600;cursor:pointer}
 .chk input{width:22px;height:22px;min-height:0;accent-color:var(--red);margin:0;flex:none}
 .wmega{font-size:12px;font-weight:700;color:#8a4b00;background:#ffe9b8;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.picks{border:2px dashed #e0a400;border-radius:20px;padding:12px;margin:0 0 16px;background:#fffaf0}
+.phead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.phead h3{margin:0;font-size:16px}.phead span{font-size:12px;color:var(--mute)}
+.pnote{margin:4px 0 10px;font-size:12px;color:var(--mute)}
+.pbadge{font-size:12px;font-weight:700;color:#fff;background:#d97706;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pwhen{margin:6px 0 0;font-weight:700;color:#b45309;font-variant-numeric:tabular-nums}
+a.porig{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .rcard{border:2px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--bg)}
 .rhead{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
 .rdot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
@@ -236,6 +242,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <div class="frow2"><span>種類</span><div class="mchips" id="fCat"></div></div>
   </div>
   <p class="fnote" style="margin:0 0 12px">點任一張揪團卡片，就會打開皮克敏加主揪好友；加完等主揪在遊戲裡邀請你進蘑菇。</p>
+  <div id="pRaids" class="picks" hidden><div class="phead"><h3>📌 FB 社團精選・巨大蘑菇</h3><span>每 30 分鐘自動整理</span></div><p class="pnote">從 FB「皮克敏台灣討論區」挑出來的，不是在蘑菇達人上發的；資訊以 FB 原文為準。</p><div class="plist rlist"></div></div>
   <div id="rList" class="rlist"></div>
   <p id="rEmpty" class="empty" hidden>現在沒有人在揪團，到「我要揪團」發起第一團吧。</p>
   <p id="rNoMatch" class="empty" hidden>沒有符合篩選條件的揪團，換個條件看看。</p>
@@ -248,6 +255,7 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
    <div class="frow2"><span>篩選</span><div class="mchips" id="wfMega"></div></div>
   </div>
   <p class="fnote" style="margin:0 0 12px">主揪點任一張幫打卡片，就會打開皮克敏加他好友；加完在遊戲裡邀請他進你的蘑菇。</p>
+  <div id="pHelpers" class="picks" hidden><div class="phead"><h3>📌 FB 社團精選・戰力 4000+</h3><span>每 30 分鐘自動整理</span></div><p class="pnote">從 FB「皮克敏台灣討論區」挑出來的，不是在蘑菇達人上發的；資訊以 FB 原文為準。</p><div class="plist rlist"></div></div>
   <div id="wList" class="rlist"></div>
   <p id="wEmpty" class="empty" hidden>現在沒有人要幫打，到「我要幫打」登記第一位吧。</p>
   <p id="wNoMatch" class="empty" hidden>沒有符合篩選條件的玩家，換個條件看看。</p>
@@ -332,5 +340,5 @@ a.btnlink{display:flex;align-items:center;justify-content:center;min-height:46px
 <div><h3 class="clabel"></h3><div class="cnum" role="timer"></div><p class="csub"></p>
 <div class="cbtn"><button type="button" data-a="go" class="pri">開始</button><button type="button" data-a="pz">暫停</button><button type="button" data-a="plus">+1 分</button><button type="button" data-a="rst">重設</button><button type="button" data-a="del">刪除</button></div></div></template>
 
-<script type="module" src="app.js?v=11f14062b6"></script>
+<script type="module" src="app.js?v=8f9d17637e"></script>
 </body></html>

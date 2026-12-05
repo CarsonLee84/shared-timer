@@ -81,7 +81,7 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
-    // 📌 FB 社團精選：大家都能讀（不需登入），只有管理員的匿名帳號能寫。
+    // FB 社團精選：大家都能讀，只有管理員的匿名帳號能寫。
     match /picks/{id} {
       allow read: if true;
       allow write: if signedIn() && request.auth.uid == 'iltCa2568sT8y4m5L2vg8LN5xgu1' && id == 'latest';

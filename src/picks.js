@@ -4,8 +4,8 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { track } from "./analytics.js";
 import { $, mushLabel, mushColor, validSize, validType, findCode, pretty, gameLink, hhmm, TICKETS, validTicket } from "./friend-core.js";
 
-const RAID_FRESH = 75 * 60000;   // 揪團原文發出後顯示 75 分鐘
-const HELPER_FRESH = 45 * 60000; // 幫打留言後顯示 45 分鐘
+const RAID_FRESH = 30 * 60000;   // 揪團原文發出後顯示 30 分鐘
+const HELPER_FRESH = 30 * 60000; // 幫打留言後顯示 30 分鐘
 const POST_RE = /^https:\/\/www\.facebook\.com\/groups\/405727347718435\/posts\/\d+\/?(\?comment_id=\d+)?$/;
 const txt = (s, n) => String(s || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const num = (v) => (typeof v === "number" && isFinite(v) ? v : 0);

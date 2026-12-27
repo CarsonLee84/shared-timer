@@ -29,6 +29,9 @@ export function warriorLink(o) {
   return u.toString();
 }
 
+// 貼文標題後面的標籤：希望免券優先／可券入／有大聲公可邀
+const tags = (free, ticket, mega) => (free ? "・希望免券優先 🆓" : "") + (ticket ? "・可券入 🎫" : "") + (mega ? "・有大聲公可邀 📣" : "");
+
 export function initWarriors(db, auth, note, onPublished) {
   const col = collection(db, "warriors");
   const W = new Map();
@@ -89,9 +92,10 @@ export function initWarriors(db, auth, note, onPublished) {
     const name = cleanName(nm.value);
     const end = lastEnd || Date.now() + st.mins * 60000;
     const link = warriorLink({ code: ok.code, name, power: ok.power, mega: st.mega, end, ticket: tk.checked, free: fr.checked });
-    $("#wPost").value = "⚔️ 我要幫打蘑菇！戰力 " + fmtPower(ok.power) + (fr.checked ? "・免券優先 🆓" : "") + (tk.checked ? "・可券入 🎫" : "") + (st.mega ? "・有大聲公 📣" : "") +
+    $("#wPost").value = "⚔️ 我要幫打蘑菇！戰力 " + fmtPower(ok.power) + tags(fr.checked, tk.checked, st.mega) +
+      (name ? "\nID: " + name : "") + "\n" +
       "\n⏰ 到 " + hhmm(end) + " 前都在線（還有約 " + Math.max(1, Math.round((end - Date.now()) / 60000)) + " 分鐘）" +
-      "\n👉 主揪點連結，直接打開皮克敏加" + (name ? " " + name + " " : "我") + "好友，加完邀我進蘑菇：\n" + link +
+      "\n👉 主揪點連結，直接打開皮克敏加好友：\n" + link +
       "\n（好友碼 " + pretty(ok.code) + "）";
     $("#wFbOut").hidden = false;
     return true;
@@ -148,8 +152,10 @@ export function initWarriors(db, auth, note, onPublished) {
     r.p.cp.onclick = async () => {
       const d = r.d; if (!d) return;
       const link = warriorLink({ code: d.code, name: d.name, power: d.power, mega: d.mega, end: d.endAt, ticket: d.ticket, free: d.freeFirst });
-      const text = "⚔️ 有人要幫打蘑菇！戰力 " + fmtPower(d.power) + (d.freeFirst ? "・免券優先 🆓" : "") + (d.ticket ? "・可券入 🎫" : "") + (d.mega ? "・有大聲公 📣" : "") + "\n⏰ 到 " + hhmm(d.endAt) + " 前都在線" +
-        "\n👉 主揪點連結，直接打開皮克敏加他好友，加完邀他進蘑菇：\n" + link + "\n（好友碼 " + pretty(d.code) + "）";
+      const text = "⚔️ 有人要幫打蘑菇！戰力 " + fmtPower(d.power) + tags(d.freeFirst, d.ticket, d.mega) +
+        (d.name ? "\nID: " + d.name : "") + "\n" +
+        "\n⏰ 到 " + hhmm(d.endAt) + " 前都在線" +
+        "\n👉 主揪點連結，直接打開皮克敏加好友：\n" + link + "\n（好友碼 " + pretty(d.code) + "）";
       track("warrior_share", { via: await shareText(text, r.p.cp) });
     };
     r.p.join.addEventListener("click", (e) => { if (e.isTrusted) track("warrior_add_friend", { from: "button" }); });
